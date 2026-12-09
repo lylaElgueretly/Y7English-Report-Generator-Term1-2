@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Y7 English Report Comment Generator Term 1.2</title>
+<meta name="claude:search" content="A one-tap report card comment generator for Year 7 English, Term 1.2. The teacher taps an attitude level and sets the attitude level, grades reading (retrieval, inference, vocabulary in context) and writing (features, vocabulary, grammar) for adventure stories and non-chronological reports, and picks next steps including classwork and homework completion, promptness and quality; a comment of at most 499 characters builds live in the original structure of attitude, reading, writing and next steps. Comments collect into a report to copy or download as Word.">
+<style>
+:root{color-scheme:light;--ink:#1B1B1F;--muted:#4A4A50;--line:#E4E4DE;--bg:#F5F5F2;--card:#fff;--accent:#0F5E63;--soft:#E3F0F0;--ns:#8A3F06;--nssoft:#FDF0E3;--bad:#A12A0B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 14px 48px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+h1{margin:0;font-size:24px;line-height:1.1}
+h2{margin:0;font-size:17px}
+h3{margin:10px 0 2px;font-size:13px;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:4px;background:#E6E6E0;padding:4px;border-radius:10px}
+.tabs button{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:600 13px inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:#0A4245}
+.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.left{flex:999 1 560px;display:flex;flex-direction:column;gap:12px}
+.right{flex:1 1 360px;display:flex;flex-direction:column;gap:12px;position:sticky;top:10px}
+.card{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:6px 0;border-top:1px solid var(--line)}
+.row .lab{flex:1 1 180px;font-size:14px}
+.row .lab small{display:block;color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.c{min-width:42px;min-height:40px;padding:0 8px;border-radius:9px;border:1px solid #CFCFC8;background:#fff;color:#2E2E33;font:600 13px inherit;cursor:pointer}
+.c[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.c.ns{font-weight:500;color:var(--muted)}
+.c.ns[aria-pressed=true]{background:var(--nssoft);border-color:var(--ns);color:var(--ns);font-weight:600}
+.c.all{border-style:dashed}
+.umb{font-size:19px}
+.grow{background:#F7F7F3;border-radius:10px;padding:6px 8px;margin-top:6px;border:0}
+.grow .lab{font-weight:600}
+.sub .lab{padding-left:12px}
+.c:focus-visible,.btn:focus-visible{outline:3px solid #7BB7BB;outline-offset:2px}
+input[type=text],textarea{font:inherit;color:inherit;border:1px solid #C9C9C2;border-radius:9px;background:#fff}
+input[type=text]{height:44px;padding:0 12px;width:100%;font-size:16px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top input{flex:1 1 200px}
+.hint{font-size:12px;color:var(--muted)}
+.btn{min-height:44px;padding:0 14px;border-radius:9px;font:600 15px inherit;cursor:pointer;border:1px solid var(--accent);background:#fff;color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns .btn{flex:1 1 140px}
+textarea{width:100%;min-height:200px;padding:12px;line-height:1.55;resize:vertical;font-size:15px}
+.meter{height:6px;background:#ECECE6;border-radius:3px;overflow:hidden}.meter div{height:100%;background:var(--accent)}
+.note{background:var(--nssoft);color:#6B3205;border-radius:9px;padding:8px 10px;font-size:13px}
+.err{background:#FBE9E5;color:var(--bad);border-radius:9px;padding:8px 10px;font-size:13px}
+.rep{border-top:1px solid var(--line);padding:8px 0}
+.rep .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.rep .meta strong{color:var(--ink);font-size:14px}
+.rep p{margin:2px 0 0;font-size:13px}
+.link{border:0;background:none;color:var(--accent);font:600 13px inherit;cursor:pointer;padding:6px}
+.placeholder{background:#fff;border:1px dashed #9A9A92;border-radius:14px;padding:32px}
+.hidden{display:none!important}
+.jump{display:none}
+@media (max-width:520px){.chips{gap:4px}.c{min-width:40px;padding:0 5px;font-size:12.5px}.c.ns{min-width:0}.row{padding:5px 0}
+.jump{display:flex;position:sticky;bottom:8px;z-index:5;justify-content:space-between;align-items:center;gap:8px;background:#1B1B1F;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.jump a{min-height:40px;display:flex;align-items:center;padding:0 12px;background:var(--accent);color:#fff;border-radius:9px;text-decoration:none;font-weight:600}}
+@media (max-width:900px){.right{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Y7 English Report Comments</h1>
+  <nav class="tabs" aria-label="Reporting period"><button id="tab-t12" aria-pressed="true">Term 1.2</button><button id="tab-eoy" aria-pressed="false">End of Year</button></nav>
+</header>
+<section id="eoy" class="placeholder hidden"><h2>End of Year comments</h2><p style="margin:8px 0 0;color:var(--muted)">Placeholder. This bank will cover the whole year and use the same one-tap layout.</p></section>
+
+<div id="t12" class="cols">
+  <div class="left">
+    <section class="card">
+      <h2 class="umb">1  General attitude to learning</h2>
+      <div class="top"><input type="text" id="name" placeholder="Student name" aria-label="Student name" autocomplete="off"><div class="chips" id="pron"></div></div>
+      <div class="row" style="border:0"><span class="lab"><b>Attitude level</b></span><div class="chips" id="att"></div></div>
+    </section>
+    <h2 class="umb" style="margin:6px 4px 0">2  Achieved in reading and writing</h2>
+    <p class="hint" style="margin:0 4px">Tap a band on a genre to grade its three criteria at once, then change any criterion that differs. Tap a band again to clear it. 100 = beyond expectations.</p>
+    <section class="card" id="area-reading"></section>
+    <section class="card" id="area-writing"></section>
+    <section class="card">
+      <h2 class="umb">3  Next steps</h2>
+      <p class="hint" style="margin:0">Reading and writing: Auto uses the lowest grade, or tap the criterion to target. Classwork and homework are optional (up to 2) and use the attitude level.</p>
+      <div id="nextsteps"></div>
+    </section>
+  </div>
+  <div class="jump" id="jump"><span id="jumpTxt">No comment yet</span><a href="#commentCard">See comment</a></div>
+  <aside class="right">
+    <section class="card" id="commentCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Comment</h2><div class="chips" id="frames"></div></div>
+      <div id="status" class="hint">Type a name and tap grades. The comment builds as you tap.</div>
+      <div id="sameBand" class="note hidden"></div>
+      <div id="genErr" class="err hidden"></div>
+      <textarea id="out" maxlength="499" aria-label="Comment, editable, 499 characters maximum"></textarea>
+      <div class="meter"><div id="meterBar" style="width:0"></div></div>
+      <span class="hint" id="count">0 / 499 characters</span>
+      <div class="btns"><button class="btn" id="alt" disabled>Another version</button><button class="btn primary" id="add" disabled>Add and next pupil</button></div>
+    </section>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap"><h2 id="repTitle">Report (0)</h2>
+        <span><button class="link" id="copyAll">Copy all</button><button class="link hidden" id="dl">Download Word</button><button class="link" id="clear">Clear</button></span></div>
+      <div id="report"></div>
+    </section>
+  </aside>
+</div>
+</div>
+
+<script>
+{
+const B = {"TERM_LABEL": "Term 1.2", "TARGET_CHARS": 499, "BANDS": [100, 90, 85, 80, 75, 70, 65, 60, 55, 40], "opening_phrases": ["This term,", "In Term 1.2,", "Over this term,"], "area_leads": {"reading": ["In reading, {p}", "When reading, {p}"], "writing": ["In writing, {p}", "In {poss} writing, {p}"]}, "target_leads": ["Next term, {p} should", "To progress further, {p} should", "Moving forward, {p} should"], "bridge_leads": ["To build on this, {p} should", "To keep improving, {p} should"], "closer_bank": ["Well done on the progress made this term.", "Revising regularly will help secure these gains.", "There is a firm foundation to build on next term."], "STRUCTURE_FRAMES": {"A": {"label": "Separate next steps, closer", "targets": "separate", "closer": true}, "B": {"label": "Joined next steps, closer", "targets": "joined", "closer": true}, "C": {"label": "Bridged next steps, no closer", "targets": "bridge", "closer": false}}, "attitude_bank": {"100": ["worked well beyond the expected level with curiosity and independence", "showed exceptional drive, often extending tasks beyond the brief"], "90": ["brought outstanding enthusiasm and curiosity to every lesson", "showed exceptional drive and took real pride in every task"], "85": ["showed excellent commitment and rarely needed prompting", "worked with real dedication and took pride in every task"], "80": ["showed a confident, positive attitude throughout the term", "approached learning with assurance and a willingness to try"], "75": ["worked reliably and engaged well with tasks", "showed consistent effort and contributed willingly"], "70": ["showed a good attitude and responded well to guidance", "engaged sensibly with tasks and improved when focused"], "65": ["grew in confidence with encouragement and made steady progress", "responded positively to support and improved over the term"], "60": ["engaged well when tasks were clearly structured", "worked best with a clear framework and support nearby"], "55": ["showed good effort on familiar, structured tasks", "did best on structured activities and grew in focus"], "40": ["made the most progress with regular adult support", "responded well to close guidance and began to focus for longer"]}, "AREAS": {"reading": {"label": "Reading"}, "writing": {"label": "Writing"}}, "CRITERIA": {"reading": {"retrieval": "Retrieval", "inference": "Inference", "vocab_context": "Vocabulary in context"}, "writing": {"features": "Features", "vocabulary": "Vocabulary", "grammar": "Grammar"}}, "STATEMENTS": {"reading": {"fiction": {"label": "Adventure fiction", "criteria": {"retrieval": {"100": ["retrieved the most telling quotations from stories with precision", "select the shortest quotation that proves each point"], "90": ["retrieved precise details from stories quickly and accurately", "embed short quotations smoothly into answers"], "85": ["found relevant evidence in stories accurately and quickly", "answer every part of a question using precise evidence"], "80": ["retrieved key details from stories accurately", "quote exact words rather than retelling the story"], "75": ["found most key details in stories with growing accuracy", "check that every part of the question has been answered"], "70": ["found the main facts in a story extract", "underline the question word before searching the extract"], "65": ["found key story details when directed to the right paragraph", "scan for key words to locate answers more independently"], "60": ["located simple details in stories with prompting", "use the question's key words to find the right paragraph"], "55": ["found simple story details with close guidance", "practise finding one detail at a time in short extracts"], "40": ["found simple story details with adult support", "find one key detail in a short extract with support"]}, "inference": {"100": ["explored characters' reactions and the writer's intentions with insight", "weigh up more than one interpretation of a character"], "90": ["inferred characters' feelings and motives perceptively, with evidence", "explain how the writer builds tension across a whole extract"], "85": ["explained characters' reactions clearly, supported by evidence", "explain what quotations suggest, not only what they show"], "80": ["made sound inferences about characters and tension", "link each inference to the writer's choice of words"], "75": ["inferred how characters feel and backed most points with evidence", "use point, evidence and explanation in every answer"], "70": ["began to read between the lines about characters' feelings", "support every inference with a short quotation"], "65": ["made simple inferences about characters when prompted", "explain why a character reacts in a particular way"], "60": ["described how a character feels using one clue", "say how a character feels and point to one clue"], "55": ["talked about characters' feelings with guidance", "use sentence starters to explain what a clue shows"], "40": ["discussed how a character might feel with adult support", "talk through a character's feelings before writing"]}, "vocab_context": {"100": ["analysed similes, personification and sensory language with flair", "analyse how layers of imagery build a mood"], "90": ["explained how similes and personification bring a setting to life", "explore the connotations of individual words"], "85": ["explained the effect of descriptive words and similes clearly", "explain how word choices create tension, not only what they mean"], "80": ["worked out word meanings from context and identified similes", "explain why a writer chose a simile or personification"], "75": ["explained the meaning of most new words using context", "explain phrases in {poss} own words with confidence"], "70": ["identified similes and sensory description in stories", "use context clues before reaching for a dictionary"], "65": ["worked out some word meanings with dictionary support", "decide which sense a description appeals to"], "60": ["matched new words to their meanings with a dictionary", "use a dictionary to check meanings in context"], "55": ["learned the meanings of key story words with guidance", "keep a word bank of new story vocabulary"], "40": ["learned some key story words with adult support", "learn five new story words each week with support"]}}}, "nonfiction": {"label": "Non-fiction", "criteria": {"retrieval": {"100": ["retrieved precise facts from demanding non-fiction with ease", "combine facts from different paragraphs to answer fully"], "90": ["retrieved precise facts from non-fiction quickly and accurately", "select only the facts that answer each question"], "85": ["found relevant facts in non-fiction accurately", "answer every part of a question with precise facts"], "80": ["retrieved key facts from non-fiction texts accurately", "quote exact facts rather than summarising the text"], "75": ["found most key facts in non-fiction with growing accuracy", "reread the question to check what kind of fact is needed"], "70": ["found the main facts in a non-fiction text", "skim each paragraph to find where the answer is"], "65": ["found key facts when directed to the right paragraph", "scan for names, numbers and key words to find facts"], "60": ["located simple facts in non-fiction with prompting", "use the question's key words to find the right paragraph"], "55": ["found simple facts with close guidance", "practise finding one fact at a time in short paragraphs"], "40": ["found simple facts in non-fiction with adult support", "find one fact in a short paragraph with support"]}, "inference": {"100": ["analysed the writer's purpose and attitude with real insight", "evaluate how reliable and balanced an account is"], "90": ["inferred the writer's attitude and purpose perceptively", "explain how the writer shapes the reader's view of a person"], "85": ["explained what a writer's choices reveal about people and events", "link the writer's purpose to specific word choices"], "80": ["made sound inferences about the writer's purpose and views", "make a point about a person, then link it to evidence"], "75": ["explained reasons and attitudes using most of the evidence", "explain the writer's purpose using evidence"], "70": ["began to infer the writer's views from the evidence", "explain reasons for events with a short quotation"], "65": ["made simple inferences about people when prompted", "explain what an action shows about a person"], "60": ["explained one reason for an event using a clue", "say what the writer thinks and point to one clue"], "55": ["talked about the writer's feelings with guidance", "use sentence starters to explain what evidence shows"], "40": ["discussed what the writer thinks with adult support", "talk through the writer's views before writing"]}, "vocab_context": {"100": ["explained demanding formal vocabulary and its effect precisely", "explain how formal vocabulary shapes the writer's tone"], "90": ["explained formal vocabulary and comparisons in context precisely", "explain how comparisons help the reader picture events"], "85": ["explained the meaning of formal phrases in context clearly", "explain phrases in {poss} own words with precision"], "80": ["worked out unfamiliar formal words from context", "use the surrounding sentence to work out formal words"], "75": ["explained most formal words using context and a dictionary", "explain a phrase in {poss} own words before quoting it"], "70": ["understood key formal vocabulary in context", "use context clues before checking a dictionary"], "65": ["worked out some formal words with dictionary support", "break long words into prefixes, roots and suffixes"], "60": ["matched formal words to their meanings with a dictionary", "use a dictionary to check meanings in context"], "55": ["learned key non-fiction words with guidance", "keep a glossary of new non-fiction words"], "40": ["learned some non-fiction words with adult support", "learn key non-fiction words with picture support"]}}}}, "writing": {"quest": {"label": "Quest build-up", "criteria": {"features": {"100": ["crafted build-ups that remind, foreshadow and stop just short of the climax", "control how slowly the clues reveal the danger"], "90": ["built tension skilfully, planting clues that hint at the climax", "end the build-up with dialogue and action, before the climax"], "85": ["reminded the reader of the quest briefly and built tension well", "plant a sensory clue without naming the villain"], "80": ["included obstacles, rising tension and a hint of the climax", "remind the reader of the quest in two or three sentences of thought"], "75": ["included most build-up features, including a reminder of the quest", "add an obstacle that makes the journey more dangerous"], "70": ["moved the hero towards the challenge with some rising tension", "add a clue that makes the reader wonder what is near"], "65": ["included some build-up features with a model", "remind the reader what the hero is trying to find"], "60": ["wrote a simple build-up using a planning frame", "include the quest, an obstacle and a clue in each build-up"], "55": ["planned a build-up with close guidance", "use the build-up planning frame for each paragraph"], "40": ["planned a short build-up with adult support", "say what the hero is looking for before writing"]}, "vocabulary": {"100": ["built seven vivid layers of one sense with precise vocabulary", "make each sensory layer more unsettling than the last"], "90": ["chose precise, vivid vocabulary to layer sensory detail", "choose words for their precise shade of meaning"], "85": ["used ambitious adventure vocabulary to build atmosphere", "sustain one sense across all seven layers"], "80": ["used precise verbs and describing words to show feelings", "show feelings through actions and body language, not labels"], "75": ["used adventure vocabulary and some sensory layers", "replace general verbs with precise ones"], "70": ["used some adventure vocabulary from the word bank", "build three layers of one sense before adding more"], "65": ["added describing words before nouns with support", "make describing words grow stronger through a list"], "60": ["used adventure words from a word bank", "use the adventure vocabulary guide when drafting"], "55": ["chose simple describing words with guidance", "learn five adventure words each week and use them"], "40": ["used key adventure words with adult support", "use a personal word bank when writing"]}, "grammar": {"100": ["used colons, hyphenated adjectives and semicolons to control tension", "vary sentence length deliberately to control pace"], "90": ["used a count sentence, colon and layered list to build tension", "use possessive phrases to bring the danger closer"], "85": ["used colon lists with hyphenated adjectives effectively", "use a semicolon to split a long list into two groups"], "80": ["used a colon to introduce a list of tense details", "order list details from least to most alarming"], "75": ["punctuated colon lists accurately with commas", "add hyphenated adjectives to the first details in a list"], "70": ["used a colon and list with some accuracy", "follow a hint sentence with a very short sentence"], "65": ["used very short sentences to create a pause", "write a count sentence before the colon"], "60": ["wrote a colon list using a sentence frame", "use a colon only after a complete sentence"], "55": ["attempted a colon list with close guidance", "use the colon list frame to build tension"], "40": ["attempted a colon with adult support", "copy and adapt a model colon sentence"]}}}, "report": {"label": "Non-chronological report", "criteria": {"features": {"100": ["produced authoritative reports with clearly classified, relevant facts", "adapt the report for a specific audience"], "90": ["organised reports into well-chosen sections with relevant facts", "end with a paragraph that explains why the topic matters"], "85": ["wrote clear reports with headings and a defining opening", "leave out facts that do not fit the paragraph heading"], "80": ["grouped relevant facts under clear headings", "open each section with a clear point"], "75": ["included most report features and stayed on topic", "add a Define and Classify paragraph at the start"], "70": ["included a title, headings and some relevant facts", "choose facts that teach the reader something new"], "65": ["organised facts into sections with a model", "plan one paragraph for each subheading"], "60": ["used headings with the step by step guide", "use the step by step guide to plan each section"], "55": ["sorted facts under headings with close guidance", "use a writing frame to plan the report"], "40": ["sorted facts under headings with adult support", "group facts under headings with support"]}, "vocabulary": {"100": ["used precise technical and factual vocabulary throughout", "use precise terms to classify and define"], "90": ["chose accurate, factual describing words consistently", "use words like usually and often to keep facts accurate"], "85": ["used technical vocabulary in a formal, impersonal tone", "add a factual describing word to each key noun"], "80": ["kept a mostly formal tone with some technical vocabulary", "replace general words with technical terms"], "75": ["used factual describing words in most sentences", "keep the tone impersonal throughout"], "70": ["used some topic vocabulary in a formal style", "avoid personal opinions in report writing"], "65": ["began to replace informal words with formal ones", "check each sentence for informal words"], "60": ["used topic words from a word bank", "use the report word bank when drafting"], "55": ["chose formal words with close guidance", "learn key topic words and their meanings"], "40": ["chose formal words from a word bank with support", "use a word bank of formal words when writing"]}, "grammar": {"100": ["used colons, the passive and the zero conditional with control", "vary sentence structures for clarity and authority"], "90": ["used colon lists with parallel structure and the passive voice", "add signposts such as as a result to link ideas"], "85": ["used a colon after a complete point to expand ideas", "keep every list item a clause with a subject and verb"], "80": ["used the passive voice and zero conditional accurately", "leave out the by-phrase when the doer is unimportant"], "75": ["used colon lists and the passive voice with some accuracy", "use the zero conditional without will"], "70": ["formed simple passive and zero conditional sentences", "use the Oxford comma before the final list item"], "65": ["used a colon to introduce a list of facts", "use subject, be and past participle for the passive"], "60": ["formed passive sentences with a model", "write a complete point before using a colon"], "55": ["attempted colon lists with close guidance", "use the colon frame to expand one fact"], "40": ["joined two facts in one sentence with support", "join two facts with and or because"]}}}}}, "HABITS": {"cw_completion": {"short": "completing classwork in full", "group": "Classwork", "label": "Completion", "needs": {"exceeding": "keep extending classwork beyond the set task", "excelling": "complete extension tasks as well as core work", "strong": "complete every classwork task in full", "secure": "finish classwork within the time given", "developing": "complete each class task fully with fewer reminders", "emerging": "complete short class tasks with adult support"}}, "cw_promptness": {"short": "starting classwork promptly", "group": "Classwork", "label": "Promptness", "needs": {"exceeding": "continue to start every task promptly and independently", "excelling": "keep starting tasks promptly without prompting", "strong": "start each task as soon as instructions are given", "secure": "settle quickly at the start of each task", "developing": "start tasks promptly with fewer reminders", "emerging": "follow routines to start tasks promptly with support"}}, "cw_quality": {"short": "the quality of classwork", "group": "Classwork", "label": "Quality", "needs": {"exceeding": "keep refining classwork to an exceptional standard", "excelling": "check classwork carefully to refine its precision", "strong": "proofread classwork before handing it in", "secure": "present classwork neatly and check it for errors", "developing": "take more care with the presentation of classwork", "emerging": "complete classwork carefully with adult support"}}, "hw_completion": {"short": "completing homework in full", "group": "Homework", "label": "Completion", "needs": {"exceeding": "keep using homework to extend learning beyond the brief", "excelling": "complete every homework task in full depth", "strong": "complete every part of each homework task", "secure": "complete all homework tasks in full", "developing": "complete each homework task fully", "emerging": "complete homework tasks with home support"}}, "hw_promptness": {"short": "submitting homework on time", "group": "Homework", "label": "Promptness", "needs": {"exceeding": "continue to submit homework promptly and independently", "excelling": "keep submitting homework promptly", "strong": "submit every homework task by the deadline", "secure": "plan time to finish homework before the deadline", "developing": "record homework in a planner and submit it on time", "emerging": "use a planner to remember each homework deadline"}}, "hw_quality": {"short": "the quality of homework", "group": "Homework", "label": "Quality", "needs": {"exceeding": "keep producing homework of an exceptional standard", "excelling": "add extra depth to homework responses", "strong": "check homework carefully before submitting it", "secure": "give homework the same care as classwork", "developing": "take more care with the quality of homework", "emerging": "complete homework carefully with home support"}}}, "MAX_HABITS": 2};
+const PRON = {"She / her":["she","her"],"He / his":["he","his"],"They / their":["they","their"]};
+const LIMIT = B.TARGET_CHARS, $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function habitLevel(b) { for (const [c, l] of [[95, "exceeding"], [85, "excelling"], [75, "strong"], [65, "secure"], [55, "developing"]]) if (b >= c) return l; return "emerging"; }
+const genres = (area) => Object.keys(B.STATEMENTS[area]);
+const areaOf = (g) => Object.keys(B.STATEMENTS).find(a => g in B.STATEMENTS[a]);
+const stmt = (k, b) => { const [g, c] = k.split("."); return B.STATEMENTS[areaOf(g)][g].criteria[c][String(b)]; };
+
+const fresh = () => ({ pron: "She / her", att: null, grades: {}, focus: { reading: null, writing: null }, habits: [] });
+let F = fresh(), frame = "auto", current = null, shown = new Set(), report = [], used = {};
+try { const s = JSON.parse(localStorage.getItem("y7t12_v7") || "null"); if (s) { report = s.report || []; used = Object.fromEntries(Object.entries(s.used || {}).map(([k, v]) => [k, new Set(v)])); } } catch (e) {}
+const save = () => { try { localStorage.setItem("y7t12_v7", JSON.stringify({ report, used: Object.fromEntries(Object.entries(used).map(([k, v]) => [k, [...v]])) })); } catch (e) {} };
+
+// ---------- engine (same logic as comment_engine.py) ----------
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fill(t, name, pron) { const [p, poss] = PRON[pron], cap = s => s[0].toUpperCase() + s.slice(1);
+  return t.replaceAll("{name}", name).replaceAll("{p}", p).replaceAll("{P}", cap(p)).replaceAll("{poss}", poss).replaceAll("{Poss}", cap(poss)); }
+const gradedIn = (sel, g) => Object.fromEntries(Object.entries(sel.grades).filter(([k]) => k.split(".")[0] === g));
+const missingAreas = (sel) => ["reading", "writing"].filter(a => !genres(a).some(g => Object.keys(gradedIn(sel, g)).length));
+function buildOnce(name, sel, fk, two, shortH) {
+  const fr = B.STRUCTURE_FRAMES[fk], pron = sel.pron, att = String(sel.att);
+  const ai = Math.floor(Math.random() * B.attitude_bank[att].length), opener = pick(B.opening_phrases);
+  const out = [opener + " " + name + " " + B.attitude_bank[att][ai] + "."], sig = [fk, opener, ai], nx = [];
+  for (const area of ["reading", "writing"]) {
+    let praise = [];
+    for (const g of genres(area)) { const gg = gradedIn(sel, g), vals = Object.values(gg); if (!vals.length) continue;
+      const top = Math.max(...vals); praise.push([top, pick(Object.keys(gg).filter(k => gg[k] === top).sort())]); }
+    praise.sort((x, y) => y[0] - x[0]); if (!two) praise = praise.slice(0, 1);
+    const ps = praise.map(([b, k]) => stmt(k, b)[0]), lead = pick(B.area_leads[area]);
+    out.push(fill(lead + " " + ps[0] + ps.slice(1).map(x => ", and {p} also " + x).join("") + ".", name, pron));
+    const all = Object.assign({}, ...genres(area).map(g => gradedIn(sel, g)));
+    let focus = sel.focus[area];
+    if (!(focus in all)) { const low = Math.min(...Object.values(all)); focus = pick(Object.keys(all).filter(k => all[k] === low).sort()); }
+    nx.push(stmt(focus, all[focus])[1]); sig.push(lead, praise.map(p => p[1]).join("+"), focus);
+  }
+  if (fr.targets === "separate") { const leads = shuffle(B.target_leads).slice(0, 2); nx.forEach((x, i) => out.push(fill(leads[i] + " " + x + ".", name, pron))); sig.push(...leads); }
+  else { const ld = pick(fr.targets === "joined" ? B.target_leads : B.bridge_leads), j = fr.targets === "joined" ? ", and {p} should also " : "; {p} should also ";
+    out.push(fill(ld + " " + nx[0] + j + nx[1] + ".", name, pron)); sig.push(ld); }
+  if (sel.habits.length) { const lvl = habitLevel(sel.att);
+    if (shortH && sel.habits.length > 1) out.push(fill("In addition, {p} should focus on " + sel.habits.map(h => B.HABITS[h].short).join(" and ") + ".", name, pron));
+    else out.push(fill("In addition, {p} should " + sel.habits.map(h => B.HABITS[h].needs[lvl]).join("; {p} should also ") + ".", name, pron)); }
+  if (fr.closer) { const c = pick(B.closer_bank); out.push(c); sig.push(c); }
+  return { text: out.join(" "), sig: JSON.stringify(sig), frame: fk };
+}
+function generate(name, sel, choice, avoid) {
+  const all = Object.keys(B.STRUCTURE_FRAMES); let order = [choice];
+  if (choice === "auto") { const u = new Set([...avoid].map(s => JSON.parse(s)[0])); const fr = shuffle(all.filter(f => !u.has(f))); order = fr.concat(all.filter(f => !fr.includes(f))); }
+  for (const [shortH, two] of [[false, true], [false, false], [true, true], [true, false]]) for (const fk of order) for (let t = 0; t < 100; t++) {
+    const r = buildOnce(name, sel, fk, two, shortH); if (!avoid.has(r.sig) && r.text.length <= LIMIT) return r; }
+  return null;
+}
+
+// ---------- UI ----------
+const chip = (attrs, label, on, cls) => '<button class="c ' + (cls || "") + '" ' + attrs + ' aria-pressed="' + !!on + '">' + label + "</button>";
+const bandChips = (attr, cur, extra) => B.BANDS.map(b => chip(attr + ' data-b="' + b + '"' + (b === 100 ? ' title="Beyond expectations"' : ""), String(b), cur === b, extra)).join("");
+function genreBand(g) { const area = areaOf(g), vals = Object.values(gradedIn(F, g)), n = Object.keys(B.CRITERIA[area]).length;
+  return vals.length === n && new Set(vals).size === 1 ? vals[0] : null; }
+function render() {
+  $("pron").innerHTML = Object.keys(PRON).map(k => chip('data-pron="' + k + '"', k.split(" / ")[0], F.pron === k)).join("");
+  $("att").innerHTML = bandChips('data-att="1"', F.att);
+  for (const area of ["reading", "writing"]) {
+    let h = "<h2>" + B.AREAS[area].label + ' <span class="hint">(' + Object.values(B.CRITERIA[area]).join(", ") + ")</span></h2>";
+    for (const g of genres(area)) {
+      h += '<div class="row grow"><span class="lab">' + esc(B.STATEMENTS[area][g].label) + '</span><div class="chips">' + bandChips('data-genre="' + g + '"', genreBand(g), "all") + "</div></div>";
+      for (const [c, lab] of Object.entries(B.CRITERIA[area])) { const k = g + "." + c;
+        h += '<div class="row sub"><span class="lab">' + esc(lab) + '</span><div class="chips">' + bandChips('data-sk="' + k + '"', F.grades[k]) + "</div></div>"; }
+    }
+    $("area-" + area).innerHTML = h;
+  }
+  let n = "";
+  for (const area of ["reading", "writing"]) {
+    const keys = genres(area).flatMap(g => Object.keys(B.CRITERIA[area]).map(c => g + "." + c)).filter(k => F.grades[k] != null);
+    const nm = (k) => { const [g, c] = k.split("."); return B.STATEMENTS[area][g].label + ": " + B.CRITERIA[area][c]; };
+    n += '<div class="row"><span class="lab"><b>' + B.AREAS[area].label + '</b></span><div class="chips">' + chip('data-focus="" data-area="' + area + '"', "Auto", !F.focus[area], "ns") +
+      (keys.length ? keys.map(k => chip('data-focus="' + k + '" data-area="' + area + '"', esc(nm(k)), F.focus[area] === k, "ns")).join("") : '<span class="hint" style="align-self:center">Grade ' + area + " first</span>") + "</div></div>";
+  }
+  let lastG = "";
+  for (const [k, h] of Object.entries(B.HABITS)) { if (h.group !== lastG) { if (lastG) n += "</div></div>"; n += '<div class="row"><span class="lab"><b>' + h.group + '</b></span><div class="chips">'; lastG = h.group; }
+    n += chip('data-habit="' + k + '"', esc(h.label), F.habits.includes(k), "ns"); }
+  $("nextsteps").innerHTML = n + "</div></div>";
+  $("frames").innerHTML = ["auto", ...Object.keys(B.STRUCTURE_FRAMES)].map(f => chip('data-frame="' + f + '" title="' + (f === "auto" ? "Auto: a structure not yet used for this attitude band" : esc(B.STRUCTURE_FRAMES[f].label)) + '"', f === "auto" ? "Auto" : f, frame === f)).join("");
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button.c"); if (!t || t.disabled) return;
+  const d = t.dataset, b = Number(d.b);
+  if (d.pron) F.pron = d.pron;
+  else if (d.att) F.att = F.att === b ? null : b;
+  else if (d.genre) { const area = areaOf(d.genre), clear = genreBand(d.genre) === b;
+    for (const c of Object.keys(B.CRITERIA[area])) { const k = d.genre + "." + c; if (clear) { delete F.grades[k]; if (F.focus[area] === k) F.focus[area] = null; } else F.grades[k] = b; } }
+  else if (d.sk) { const area = areaOf(d.sk.split(".")[0]); if (F.grades[d.sk] === b) { delete F.grades[d.sk]; if (F.focus[area] === d.sk) F.focus[area] = null; } else F.grades[d.sk] = b; }
+  else if (d.focus !== undefined) F.focus[d.area] = d.focus || null;
+  else if (d.habit) { if (F.habits.includes(d.habit)) F.habits = F.habits.filter(x => x !== d.habit); else { F.habits.push(d.habit); if (F.habits.length > B.MAX_HABITS) F.habits.shift(); } }
+  else if (d.frame) frame = d.frame;
+  else return;
+  render(); live(true);
+});
+$("name").addEventListener("input", () => live(true));
+const usedFor = (b) => used[b] || new Set();
+function live(freshRun) {
+  const name = $("name").value.trim(), err = $("genErr"), st = $("status");
+  const missing = []; if (!name) missing.push("name"); if (F.att == null) missing.push("attitude");
+  missing.push(...missingAreas(F).map(a => "a " + a + " grade"));
+  renderSameBand();
+  if (missing.length) { st.textContent = "Still needed: " + missing.join(", ") + "."; st.classList.remove("hidden"); current = null; $("out").value = ""; err.classList.add("hidden"); updateCount(); return; }
+  st.classList.add("hidden");
+  if (freshRun) shown = new Set();
+  const r = generate(name, F, frame, new Set([...usedFor(F.att), ...shown]));
+  if (!r) { err.textContent = "This doesn't fit in 499 characters, or no new version is left. Remove a classwork or homework step, or change the structure."; err.classList.remove("hidden"); current = null; $("out").value = ""; updateCount(); return; }
+  err.classList.add("hidden"); current = r; shown.add(r.sig); $("out").value = r.text; updateCount();
+}
+function renderSameBand() {
+  const el = $("sameBand"), u = F.att == null ? new Set() : usedFor(F.att);
+  if (!u.size) { el.classList.add("hidden"); return; }
+  el.textContent = u.size + " pupil" + (u.size > 1 ? "s" : "") + " already at this attitude band. This comment avoids their wording and structure."; el.classList.remove("hidden");
+}
+function updateCount() { const n = $("out").value.length; $("jumpTxt").textContent = n ? n + " / " + LIMIT + " characters" : "No comment yet";
+  $("count").textContent = n + " / " + LIMIT + " characters" + (current ? " · structure " + current.frame : "");
+  $("meterBar").style.width = Math.min(100, n / LIMIT * 100) + "%"; $("add").disabled = !current || !n; $("alt").disabled = !current; }
+$("out").addEventListener("input", updateCount);
+$("alt").onclick = () => live(false);
+$("add").onclick = () => {
+  if (!current) return;
+  report.push({ name: $("name").value.trim(), band: F.att, frame: current.frame, text: $("out").value });
+  (used[F.att] = used[F.att] || new Set()).add(current.sig); save();
+  const keep = F.pron; F = fresh(); F.pron = keep; current = null; $("name").value = ""; render(); live(true); renderReport(); $("name").focus();
+};
+function renderReport() {
+  $("repTitle").textContent = "Report (" + report.length + ")";
+  $("report").innerHTML = report.map((r, i) => '<div class="rep"><div class="meta"><strong>' + esc(r.name) + "</strong><span>" + r.text.length + ' chars <button class="link" data-rm="' + i + '">Remove</button></span></div><p>' + esc(r.text) + "</p></div>").join("") || '<span class="hint">No comments yet.</span>';
+  $("report").querySelectorAll("[data-rm]").forEach(x => x.onclick = () => { report.splice(Number(x.dataset.rm), 1); save(); renderReport(); });
+}
+$("copyAll").onclick = async () => { try { await navigator.clipboard.writeText(report.map(r => r.name + ": " + r.text).join("\n\n")); $("copyAll").textContent = "Copied"; } catch (e) { $("copyAll").textContent = "Copy blocked"; } setTimeout(() => $("copyAll").textContent = "Copy all", 1500); };
+let dl = null;
+const wordBlob = () => new Blob(["﻿", '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body style="font-family:Calibri"><h2>Year 7 English Report Comments: ' + B.TERM_LABEL + "</h2>" + report.map(r => "<p><b>" + esc(r.name) + ":</b> " + esc(r.text) + "</p>").join("") + "</body></html>"], { type: "application/msword" });
+$("dl").onclick = () => { if (dl && report.length) dl.save({ filename: "Y7_English_Comments_Term_1_2.doc", data: wordBlob() }).catch(() => {}); };
+if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { dl = d; if (d) $("dl").classList.remove("hidden"); }).catch(() => {});
+else { $("dl").classList.remove("hidden"); dl = { save: ({ filename, data }) => { const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return Promise.resolve(); } }; }
+$("clear").onclick = () => { if (!report.length) return; report = []; used = {}; save(); renderReport(); renderSameBand(); };
+const setTab = (eoy) => { $("tab-eoy").setAttribute("aria-pressed", eoy); $("tab-t12").setAttribute("aria-pressed", !eoy); $("eoy").classList.toggle("hidden", !eoy); $("t12").classList.toggle("hidden", eoy); };
+$("tab-eoy").onclick = () => setTab(true); $("tab-t12").onclick = () => setTab(false);
+render(); live(true); renderReport();
+}
+</script>
+</body>
+</html>
