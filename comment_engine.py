@@ -93,7 +93,7 @@ def build_once(bank, name, pron, sel, frame_key, rng, two_genres=True, short_hab
     hs = sel.get("habits", [])
     if hs:
         lvl = bank.habit_level(att)
-        if short_habits and len(hs) > 1:
+        if short_habits:
             out.append(fill("In addition, {p} should focus on " + " and ".join(bank.HABITS[h]["short"] for h in hs) + ".", name, pron))
         else:
             body = "; {p} should also ".join(bank.HABITS[h]["needs"][lvl] for h in hs)
