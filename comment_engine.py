@@ -1,16 +1,18 @@
 # =========================================================
-# comment_engine.py  (version 7)
-# One comment in the original structure:
-#   attitude, reading, writing, next steps, closer.
+# comment_engine.py  (version 10)
+# One comment: attitude, reading, writing, next steps, overall effort.
+# Nothing is chosen at random except wording variety (openers, leads,
+# structure); every skill named is one the teacher ticked.
 #
 # sel = {
 #   "attitude": 85,
-#   "grades": {"fiction.vocab_context": 100, "fiction.inference": 60, ...},
-#   "focus": {"reading": None, "writing": "report.grammar"},   # None = weakest
-#   "habits": ["hw_promptness"],                               # optional, up to 2
+#   "reading": {"band": 80, "genre": "fiction",                # both / fiction / nonfiction
+#               "strengths": {"inference": 90}, "next": {"retrieval": 70}},
+#   "writing": {"band": 75, "genre": "buildup",                # both / buildup / report
+#               "strengths": {"features": 85}, "next": {"grammar": 65}},
+#   "habits": ["hw_promptness"],                               # optional, up to MAX_HABITS
+#   "effort": "good",                                          # optional, key of EFFORT
 # }
-# Reading / writing sentence: the strongest graded criterion of each genre,
-# at its own band. Next step: the weakest graded criterion in each area.
 # =========================================================
 import random
 
@@ -19,94 +21,99 @@ PRONOUNS = {"She / her": ("she", "her"), "He / his": ("he", "his"), "They / thei
 
 def fill(t, name, pron):
     p, poss = PRONOUNS[pron]
-    return t.format(name=name, p=p, P=p.capitalize(), poss=poss, Poss=poss.capitalize())
+    return t.format(name=name, Name=name, p=p, P=p.capitalize(), poss=poss, Poss=poss.capitalize())
 
 
-def genres(bank, area):
-    return list(bank.STATEMENTS[area])
-
-
-def area_of(bank, genre):
-    return next(a for a in bank.STATEMENTS if genre in bank.STATEMENTS[a])
-
-
-def graded_in(sel, genre):
-    return {k: b for k, b in sel["grades"].items() if k.split(".")[0] == genre}
+def ladder_for(bank, area, skill, genre_key):
+    if area == "reading":
+        return bank.READING[skill]
+    variants = bank.WRITING[skill]
+    return variants.get(genre_key) or variants["both"]
 
 
 def check(bank, sel):
     probs = []
+    for area in ("reading", "writing"):
+        a = sel[area]
+        if a.get("band") is None:
+            probs.append(f"Choose a {area} band.")
+        if len(a.get("strengths", {})) > bank.MAX_STRENGTHS_PER_AREA:
+            probs.append(f"Tick at most {bank.MAX_STRENGTHS_PER_AREA} {area} strengths.")
+        if len(a.get("next", {})) > bank.MAX_NEXT_PER_AREA:
+            probs.append(f"Tick at most {bank.MAX_NEXT_PER_AREA} {area} next step.")
     if len(sel.get("habits", [])) > bank.MAX_HABITS:
         probs.append(f"Choose at most {bank.MAX_HABITS} classwork or homework next steps.")
-    for a in ("reading", "writing"):
-        if not any(graded_in(sel, g) for g in genres(bank, a)):
-            probs.append(f"Grade at least one {a} criterion.")
     return probs
 
 
-def statement(bank, key, band):
-    g, c = key.split(".")
-    return bank.STATEMENTS[area_of(bank, g)][g]["criteria"][c][band]
+def strengths_sentence(bank, sel, area, max_s, rng):
+    a = sel[area]
+    genre = a.get("genre") or "both"
+    st = sorted(a.get("strengths", {}).items(), key=lambda kv: -kv[1])[:max_s]
+    if st:
+        preds = [ladder_for(bank, area, k, genre)[b][0] for k, b in st]
+    else:
+        preds = [ladder_for(bank, area, "general", "both")[a["band"]][0]]
+    lead = rng.choice(bank.area_leads[area])
+    body = preds[0] + "".join(", and {p} also " + x for x in preds[1:])
+    return f"{lead} {body}, {bank.GENRE_CLAUSE[area][genre]}.", (lead, tuple(k for k, _ in st))
 
 
-def build_once(bank, name, pron, sel, frame_key, rng, two_genres=True, short_habits=False):
+def next_pred(bank, sel, area):
+    a = sel[area]
+    genre = a.get("genre") or "both"
+    nx = list(a.get("next", {}).items())
+    skill, band = nx[0] if nx else ("general", a["band"])
+    if area == "writing" and skill in ("features", "grammar"):
+        target_genre = bank.WEAKER_GENRE.get(genre, "both")
+        return ladder_for(bank, area, skill, target_genre)[band][1]   # genre named in the statement
+    pred = ladder_for(bank, area, skill, "both")[band][1]
+    clause = bank.WEAKER_CLAUSE[area].get(genre)
+    return pred + (" " + clause if clause else "")
+
+
+def build_once(bank, name, pron, sel, frame_key, rng, max_s, short_habits):
     frame = bank.STRUCTURE_FRAMES[frame_key]
     att = sel["attitude"]
     ai = rng.randrange(len(bank.attitude_bank[att]))
     opener = rng.choice(bank.opening_phrases)
     out = [f"{opener} {name} {bank.attitude_bank[att][ai]}."]
     sig = [frame_key, opener, ai]
-    nexts = []
     for area in ("reading", "writing"):
-        praise = []
-        for g in genres(bank, area):
-            gg = graded_in(sel, g)
-            if gg:
-                top = max(gg.values())
-                k = rng.choice(sorted(x for x, b in gg.items() if b == top))
-                praise.append((top, k))
-        praise.sort(key=lambda t: -t[0])
-        if not two_genres:
-            praise = praise[:1]
-        preds = [statement(bank, k, b)[0] for b, k in praise]
-        lead = rng.choice(bank.area_leads[area])
-        out.append(fill(f"{lead} " + preds[0] + "".join(", and {p} also " + x for x in preds[1:]) + ".", name, pron))
-        allg = {k: b for g in genres(bank, area) for k, b in graded_in(sel, g).items()}
-        focus = sel["focus"].get(area)
-        if focus not in allg:
-            low = min(allg.values())
-            focus = rng.choice(sorted(k for k, b in allg.items() if b == low))
-        nexts.append(statement(bank, focus, allg[focus])[1])
-        sig += [lead, tuple(k for _, k in praise), focus]
-
-    style = frame["targets"]
-    if style == "separate":
-        leads = rng.sample(bank.target_leads, 2)
-        out += [fill(f"{ld} {x}.", name, pron) for ld, x in zip(leads, nexts)]
-        sig += leads
-    else:
-        ld = rng.choice(bank.target_leads if style == "joined" else bank.bridge_leads)
-        j = ", and {p} should also " if style == "joined" else "; {p} should also "
-        out.append(fill(f"{ld} {nexts[0]}{j}{nexts[1]}.", name, pron))
-        sig.append(ld)
-
+        s, part = strengths_sentence(bank, sel, area, max_s, rng)
+        out.append(s)
+        sig.append(part)
+    nexts = [next_pred(bank, sel, "reading"), next_pred(bank, sel, "writing")]
     hs = sel.get("habits", [])
     if hs:
         lvl = bank.habit_level(att)
-        if short_habits:
-            out.append(fill("In addition, {p} should focus on " + " and ".join(bank.HABITS[h]["short"] for h in hs) + ".", name, pron))
-        else:
-            body = "; {p} should also ".join(bank.HABITS[h]["needs"][lvl] for h in hs)
-            out.append(fill(f"In addition, {{p}} should {body}.", name, pron))
-    if frame["closer"]:
-        c = rng.choice(bank.closer_bank)
-        out.append(c)
-        sig.append(c)
-    return " ".join(out), tuple(sig)
+        habit = (" and ".join(bank.HABITS[h]["short"] for h in hs) if short_habits
+                 else "; {p} should also ".join(bank.HABITS[h]["needs"][lvl] for h in hs))
+    if frame["targets"] == "separate":
+        leads = rng.sample(bank.target_leads, 2)
+        out += [f"{ld} {x}." for ld, x in zip(leads, nexts)]
+        sig += leads
+    else:
+        ld = rng.choice(bank.target_leads if frame["targets"] == "joined" else bank.bridge_leads)
+        j = " and " if frame["targets"] == "joined" else "; {p} should also "
+        out.append(f"{ld} {nexts[0]}{j}{nexts[1]}.")
+        sig.append(ld)
+    if hs:
+        # fold classwork / homework into the last next-step sentence
+        tail = (", and focus on " + habit) if short_habits else ("; {p} should also " + habit)
+        out[-1] = out[-1][:-1] + tail + "."
+    if sel.get("effort"):
+        lines = bank.EFFORT[sel["effort"]]["lines"]
+        ei = rng.randrange(len(lines))
+        out.append(lines[ei])
+        sig.append(ei)
+    return fill(" ".join(out), name, pron), tuple(sig)
 
 
-def generate(bank, name, pron, sel, frame_choice="auto", used=None, rng=None, tries=150):
-    """Return dict(text, frame, sig) or None. Never longer than bank.TARGET_CHARS."""
+def generate(bank, name, pron, sel, frame_choice="auto", used=None, rng=None, tries=120):
+    """Return dict(text, frame, sig) or None. Never longer than bank.TARGET_CHARS.
+    Fallbacks, in order: two strengths per area, then one; full classwork and
+    homework wording, then the short form."""
     rng = rng or random.Random()
     used = used or set()
     frames = list(bank.STRUCTURE_FRAMES)
@@ -117,10 +124,11 @@ def generate(bank, name, pron, sel, frame_choice="auto", used=None, rng=None, tr
         order = fresh + [f for f in frames if f not in fresh]
     else:
         order = [frame_choice]
-    for short, two in ((False, True), (False, False), (True, True), (True, False)):
-        for fk in order:
-            for _ in range(tries):
-                text, sig = build_once(bank, name, pron, sel, fk, rng, two, short)
-                if sig not in used and len(text) <= bank.TARGET_CHARS:
-                    return {"text": text, "frame": fk, "sig": sig}
+    for short in (False, True):
+        for max_s in range(bank.MAX_STRENGTHS_PER_AREA, 0, -1):
+            for fk in order:
+                for _ in range(tries):
+                    text, sig = build_once(bank, name, pron, sel, fk, rng, max_s, short)
+                    if sig not in used and len(text) <= bank.TARGET_CHARS:
+                        return {"text": text, "frame": fk, "sig": sig, "named": max_s}
     return None
