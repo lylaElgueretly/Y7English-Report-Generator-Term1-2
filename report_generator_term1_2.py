@@ -20,7 +20,7 @@ TERMS = {"Term 1.2": term1_2, "End of Year": end_of_year}
 
 st.set_page_config(page_title="Y7 English Report Comments", layout="wide")
 for k, v in {"report": [], "used": {}, "current": None, "shown": set(), "sel_hash": None,
-             "edit_key": 0, "form_id": 0}.items():
+             "edit_key": 0, "form_id": 0, "version": 0}.items():
     if k not in st.session_state:
         st.session_state[k] = v
 ss = st.session_state
@@ -84,7 +84,7 @@ with left:
 
     st.header("3  Next steps")
     st.caption("Tap the grade on one skill per area. If one genre is stronger, the next step targets the other "
-               "genre. None gives a general next step at the area band.")
+               "genre. Only the next steps you tap are written.")
     for area in ("reading", "writing"):
         with st.container(border=True):
             st.markdown(f"**{area.capitalize()}**")
@@ -113,8 +113,11 @@ with right:
 
     def make(fresh):
         if fresh:
-            ss.shown = set()
-        r = eng.generate(bank, name, pron, sel, frame_choice, used_here | ss.shown, random.Random())
+            ss.shown, ss.version = set(), 0
+        else:
+            ss.version += 1
+        r = eng.generate(bank, name, pron, sel, frame_choice, used_here | ss.shown,
+                         eng.seeded_rng(name, frame_choice, ss.version))
         ss.current = r
         if r:
             ss.shown.add(r["sig"])

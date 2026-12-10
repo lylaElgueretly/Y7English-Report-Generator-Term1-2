@@ -56,7 +56,7 @@ area_leads = {
     "reading": ["In reading, {p}", "When reading, {p}"],
     "writing": ["In writing, {p}", "When writing, {p}"],
 }
-target_leads = ["Next term, {p} should", "Next, {p} should", "To progress, {p} should"]
+target_leads = ["Next term, {p} should", "To progress, {p} should", "To improve further, {p} should"]
 bridge_leads = ["To improve, {p} should", "Next, {p} should"]
 STRUCTURE_FRAMES = {
     "A": {"label": "Separate next steps", "targets": "separate"},

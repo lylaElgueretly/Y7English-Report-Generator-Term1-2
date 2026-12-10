@@ -1,8 +1,9 @@
 # =========================================================
 # comment_engine.py  (version 10)
 # One comment: attitude, reading, writing, next steps, overall effort.
-# Nothing is chosen at random except wording variety (openers, leads,
-# structure); every skill named is one the teacher ticked.
+# Every skill and next step named is one the teacher tapped. Wording is
+# repeatable: the same pupil and choices give the same comment, and only
+# 'Another version' changes it (see seeded_rng).
 #
 # sel = {
 #   "attitude": 85,
@@ -83,7 +84,9 @@ def next_pred(bank, sel, area):
     a = sel[area]
     genre = a.get("genre") or "both"
     nx = list(a.get("next", {}).items())
-    skill, band = nx[0] if nx else ("general", a["band"])
+    if not nx:
+        return None                      # no next step tapped: none written
+    skill, band = nx[0]
     if area == "writing" and skill in ("features", "grammar"):
         target_genre = bank.WEAKER_GENRE.get(genre, "both")
         return ladder_for(bank, area, skill, target_genre)[band][1]   # genre named in the statement
@@ -103,31 +106,45 @@ def build_once(bank, name, pron, sel, frame_key, rng, max_s, short_habits):
         s, part = strengths_sentence(bank, sel, area, max_s, rng)
         out.append(s)
         sig.append(part)
-    nexts = [next_pred(bank, sel, "reading"), next_pred(bank, sel, "writing")]
+    nexts = [x for x in (next_pred(bank, sel, "reading"), next_pred(bank, sel, "writing")) if x]
     hs = sel.get("habits", [])
+    habit = None
     if hs:
         lvl = bank.habit_level(att)
         habit = (" and ".join(bank.HABITS[h]["short"] for h in hs) if short_habits
                  else "; {p} should also ".join(bank.HABITS[h]["needs"][lvl] for h in hs))
-    if frame["targets"] == "separate":
-        leads = rng.sample(bank.target_leads, 2)
-        out += [f"{ld} {x}." for ld, x in zip(leads, nexts)]
-        sig += leads
-    else:
-        ld = rng.choice(bank.target_leads if frame["targets"] == "joined" else bank.bridge_leads)
-        j = " and " if frame["targets"] == "joined" else "; {p} should also "
-        out.append(f"{ld} {nexts[0]}{j}{nexts[1]}.")
+    if len(nexts) == 1:
+        ld = rng.choice(bank.target_leads)
+        out.append(f"{ld} {nexts[0]}.")
         sig.append(ld)
-    if hs:
-        # fold classwork / homework into the last next-step sentence
-        tail = (", and focus on " + habit) if short_habits else ("; {p} should also " + habit)
-        out[-1] = out[-1][:-1] + tail + "."
+    elif len(nexts) == 2:
+        if frame["targets"] == "separate":
+            leads = rng.sample(bank.target_leads, 2)
+            out += [f"{ld} {x}." for ld, x in zip(leads, nexts)]
+            sig += leads
+        else:
+            ld = rng.choice(bank.target_leads if frame["targets"] == "joined" else bank.bridge_leads)
+            j = " and " if frame["targets"] == "joined" else "; {p} should also "
+            out.append(f"{ld} {nexts[0]}{j}{nexts[1]}.")
+            sig.append(ld)
+    if habit:
+        if nexts:
+            tail = (", and focus on " + habit) if short_habits else ("; {p} should also " + habit)
+            out[-1] = out[-1][:-1] + tail + "."
+        else:
+            out.append("Next term, {p} should " + ("focus on " + habit if short_habits else habit) + ".")
     if sel.get("effort"):
         lines = bank.EFFORT[sel["effort"]]["lines"]
         ei = rng.randrange(len(lines))
         out.append(lines[ei])
         sig.append(ei)
     return fill(" ".join(out), name, pron), tuple(sig)
+
+
+def seeded_rng(name, frame_choice, version):
+    """Same pupil + same version = same wording; only 'Another version' changes it."""
+    import zlib
+    return random.Random(zlib.crc32(f"{name}|{frame_choice}|{version}".encode()))
 
 
 def generate(bank, name, pron, sel, frame_choice="auto", used=None, rng=None, tries=120):
