@@ -4,115 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Y7 English Report Comment Generator Term 1.2</title>
-<meta name="claude:search" content="A report card comment generator for Year 7 English, Term 1.2. The teacher sets an attitude band, one band each for reading and writing with a genre choice, taps the grade of each strength and next step skill, and picks an overall effort line; a comment of at most 499 characters is built from descending skill ladders.">
+<meta name="claude:search" content="A one-screen report card comment generator for Year 7 English, Term 1.2. The teacher sets attitude and effort, grades reading and writing skills as strengths or next steps in a compact table, and a comment of at most 499 characters is built from levelled skill ladders.">
 <style>
-:root{color-scheme:light;--ink:#1B1B1F;--muted:#4A4A50;--line:#E4E4DE;--bg:#F5F5F2;--card:#fff;--accent:#0F5E63;--soft:#E3F0F0;--ns:#8A3F06;--nssoft:#FDF0E3;--bad:#A12A0B}
+/* compact one-screen layout: inputs left, comment right */
+:root{color-scheme:light;--ink:#1B1B1F;--muted:#55555B;--line:#E6E6E0;--bg:#F3F3EF;--card:#fff;--accent:#0F5E63;--soft:#E3F0F0;--warm:#8A3F06;--warmbg:#FDF0E3;--bad:#A12A0B}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:1320px;margin:0 auto;padding:20px 14px 48px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-h1{margin:0;font-size:24px;line-height:1.1}
-h2{margin:0;font-size:17px}
-h3{margin:10px 0 2px;font-size:13px;color:var(--muted);font-weight:600}
-.tabs{display:flex;gap:4px;background:#E6E6E0;padding:4px;border-radius:10px}
-.tabs button{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:600 13px inherit;cursor:pointer}
-.tabs button[aria-pressed=true]{background:#fff;color:#0A4245}
-.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
-.left{flex:999 1 560px;display:flex;flex-direction:column;gap:12px}
-.right{flex:1 1 360px;display:flex;flex-direction:column;gap:12px;position:sticky;top:10px}
-.card{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:6px 0;border-top:1px solid var(--line)}
-.row .lab{flex:1 1 180px;font-size:14px}
-.row .lab small{display:block;color:var(--muted);font-size:12px}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.c{min-width:42px;min-height:40px;padding:0 8px;border-radius:9px;border:1px solid #CFCFC8;background:#fff;color:#2E2E33;font:600 13px inherit;cursor:pointer}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr;gap:8px;padding:8px 12px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--card);border-radius:10px;padding:8px 12px}
+.bar h1{margin:0;font-size:15px;white-space:nowrap}
+.bar input{height:30px;width:170px;padding:0 9px;border:1px solid #C9C9C2;border-radius:7px;font:inherit;font-size:14px}
+.grp{display:flex;align-items:center;gap:6px}
+.grp>b{font-size:12px;color:var(--muted);font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;min-height:0}
+.left{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.card{background:var(--card);border-radius:10px;padding:8px 12px}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}
+td{padding:2px 4px;border-top:1px solid var(--line);vertical-align:middle}
+td.sk{width:150px;font-weight:500}
+td.sk small{display:block;color:var(--muted);font-size:10.5px;font-weight:400}
+.ah{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:4px}
+.ah h2{margin:0;font-size:14px;width:70px}
+.chips{display:flex;flex-wrap:nowrap;gap:2px}
+.c{min-width:27px;height:26px;padding:0 5px;border-radius:6px;border:1px solid #D2D2CB;background:#fff;color:#2E2E33;font:600 11.5px inherit;cursor:pointer}
 .c[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.c.ns{font-weight:500;color:var(--muted)}
-.c.ns[aria-pressed=true]{background:var(--nssoft);border-color:var(--ns);color:var(--ns);font-weight:600}
-.c.all{border-style:dashed}
-.umb{font-size:19px}
-.grow{background:#F7F7F3;border-radius:10px;padding:6px 8px;margin-top:6px;border:0}
-.grow .lab{font-weight:600}
-.sub .lab{padding-left:12px}
-.c:focus-visible,.btn:focus-visible{outline:3px solid #7BB7BB;outline-offset:2px}
-input[type=text],textarea{font:inherit;color:inherit;border:1px solid #C9C9C2;border-radius:9px;background:#fff}
-input[type=text]{height:44px;padding:0 12px;width:100%;font-size:16px}
-.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top input{flex:1 1 200px}
-.hint{font-size:12px;color:var(--muted)}
-.btn{min-height:44px;padding:0 14px;border-radius:9px;font:600 15px inherit;cursor:pointer;border:1px solid var(--accent);background:#fff;color:var(--accent)}
-.btn.primary{background:var(--accent);color:#fff}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btns{display:flex;flex-wrap:wrap;gap:8px}.btns .btn{flex:1 1 140px}
-textarea{width:100%;min-height:200px;padding:12px;line-height:1.55;resize:vertical;font-size:15px}
-.meter{height:6px;background:#ECECE6;border-radius:3px;overflow:hidden}.meter div{height:100%;background:var(--accent)}
-.note{background:var(--nssoft);color:#6B3205;border-radius:9px;padding:8px 10px;font-size:13px}
-.err{background:#FBE9E5;color:var(--bad);border-radius:9px;padding:8px 10px;font-size:13px}
-.rep{border-top:1px solid var(--line);padding:8px 0}
-.rep .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.rep .meta strong{color:var(--ink);font-size:14px}
-.rep p{margin:2px 0 0;font-size:13px}
-.link{border:0;background:none;color:var(--accent);font:600 13px inherit;cursor:pointer;padding:6px}
-.placeholder{background:#fff;border:1px dashed #9A9A92;border-radius:14px;padding:32px}
+.c.nx[aria-pressed=true]{background:var(--warm);border-color:var(--warm)}
+.c.t{font-weight:500;padding:0 8px}
+.c.t[aria-pressed=true]{background:var(--soft);color:#0A4245;border-color:var(--accent)}
+.c:focus-visible,.btn:focus-visible{outline:2px solid #7BB7BB;outline-offset:1px}
+.legend{font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}
+.right{display:flex;flex-direction:column;gap:8px;min-height:0}
+.right .card{display:flex;flex-direction:column;gap:6px}
+#commentCard{flex:0 0 auto}
+textarea{width:100%;height:230px;resize:vertical;padding:9px;border:1px solid #C9C9C2;border-radius:8px;font:13.5px/1.5 inherit;color:inherit}
+.meter{height:4px;background:#ECECE6;border-radius:2px;overflow:hidden}.meter div{height:100%;background:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{flex:1 1 0;height:34px;border-radius:8px;font:600 13px inherit;cursor:pointer;border:1px solid var(--accent);background:#fff;color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{background:var(--warmbg);color:#6B3205;border-radius:7px;padding:5px 8px;font-size:12px}
+.err{background:#FBE9E5;color:var(--bad);border-radius:7px;padding:5px 8px;font-size:12px}
+.hint{font-size:11.5px;color:var(--muted)}
+#repCard{flex:1 1 auto;min-height:0}
+#report{overflow:auto;min-height:0;flex:1 1 auto}
+.rep{border-top:1px solid var(--line);padding:5px 0;font-size:12px}
+.rep b{font-size:12.5px}
+.rep .meta{display:flex;justify-content:space-between;align-items:center}.rep p{margin:3px 0 0}
+#uninstall{margin-left:auto;font-size:12px;color:var(--muted);text-decoration:none;border:1px solid #D2D2CB;border-radius:7px;padding:5px 10px}#uninstall:hover{color:var(--bad);border-color:var(--bad)}
+.link{border:0;background:none;color:var(--accent);font:600 12px inherit;cursor:pointer;padding:2px 4px}
 .hidden{display:none!important}
-.jump{display:none}
-@media (max-width:520px){.chips{gap:4px}.c{min-width:40px;padding:0 5px;font-size:12.5px}.c.ns{min-width:0}.row{padding:5px 0}
-.jump{display:flex;position:sticky;bottom:8px;z-index:5;justify-content:space-between;align-items:center;gap:8px;background:#1B1B1F;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.jump a{min-height:40px;display:flex;align-items:center;padding:0 12px;background:var(--accent);color:#fff;border-radius:9px;text-decoration:none;font-weight:600}}
-@media (max-width:900px){.right{position:static}}
+@media (max-width:1100px){.app{height:auto}.main{grid-template-columns:1fr}.left{overflow:visible}.chips{flex-wrap:wrap}td.sk{width:110px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <h1>Y7 English Report Comments</h1>
-  <nav class="tabs" aria-label="Reporting period"><button id="tab-t12" aria-pressed="true">Term 1.2</button><button id="tab-eoy" aria-pressed="false">End of Year</button></nav>
-</header>
-<section id="eoy" class="placeholder hidden"><h2>End of Year comments</h2><p style="margin:8px 0 0;color:var(--muted)">Placeholder. This bank will cover the whole year and use the same layout.</p></section>
-<div id="t12" class="cols">
-  <div class="left">
-    <section class="card">
-      <h2 class="umb">1  General attitude to learning</h2>
-      <div class="top"><input type="text" id="name" placeholder="Student name" aria-label="Student name" autocomplete="off"><div class="chips" id="pron"></div></div>
-      <div class="row" style="border:0"><span class="lab"><b>Attitude band</b></span><div class="chips" id="att"></div></div>
-    </section>
-    <section class="card">
-      <h2 class="umb">2  Achieved</h2>
-      <p class="hint" style="margin:0">Tap the grade on up to 2 skills per area to name them as strengths (tap again to clear). The area band is optional: if left blank, it is worked out from the skills you graded. 100 = beyond expectations.</p>
-      <div id="ach-reading"></div>
-      <div id="ach-writing"></div>
-    </section>
-    <section class="card">
-      <h2 class="umb">3  Next steps (working towards)</h2>
-      <p class="hint" style="margin:0">Tap the pupil's <b>current</b> grade in one skill per area. The next step is written one band higher, using the same wording as Achieved. If one genre is stronger, it targets the other genre. Only the next steps you tap are written.</p>
-      <div id="next-reading"></div>
-      <div id="next-writing"></div>
-      <div class="row"><span class="lab"><b>Classwork or homework</b> <span class="hint">(optional, 1)</span></span><div class="chips" id="habits"></div></div>
-    </section>
-    <section class="card">
-      <h2 class="umb">4  Overall effort</h2>
-      <div class="chips" id="effort"></div>
-    </section>
+<div class="app">
+  <div class="bar">
+    <h1>Y7 English · Term 1.2</h1>
+    <input type="text" id="name" placeholder="Student name" aria-label="Student name" autocomplete="off">
+    <div class="chips" id="pron"></div>
+    <div class="grp"><b>Attitude</b><div class="chips" id="att"></div></div>
+    <div class="grp"><b>Effort</b><div class="chips" id="effort"></div></div>
+    <a id="uninstall" class="hidden" href="y7report-uninstall:run" title="Removes the app, its shortcuts and its folder on D:">Uninstall</a>
   </div>
-  <div class="jump" id="jump"><span id="jumpTxt">No comment yet</span><a href="#commentCard">See comment</a></div>
-  <aside class="right">
-    <section class="card" id="commentCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Comment</h2><div class="chips" id="frames"></div></div>
-      <div id="status" class="note"></div>
-      <div id="sameBand" class="note hidden"></div>
-      <div id="genErr" class="err hidden"></div>
-      <textarea id="out" maxlength="499" aria-label="Comment, editable, 499 characters maximum"></textarea>
-      <div class="meter"><div id="meterBar" style="width:0"></div></div>
-      <span class="hint" id="count">0 / 499 characters</span>
-      <div class="btns"><button class="btn" id="alt" disabled>Another version</button><button class="btn primary" id="add" disabled>Add and next pupil</button></div>
-    </section>
-    <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap"><h2 id="repTitle">Report (0)</h2>
-        <span><button class="link" id="copyAll">Copy all</button><button class="link hidden" id="dl">Download Word</button><button class="link" id="clear">Clear</button></span></div>
-      <div id="report"></div>
-    </section>
-  </aside>
+  <div class="main">
+    <div class="left">
+      <div class="card" id="area-reading"></div>
+      <div class="card" id="area-writing"></div>
+      <div class="card">
+        <div class="grp" style="flex-wrap:wrap"><b>Classwork / homework next step (optional)</b><div class="chips" id="habits" style="flex-wrap:wrap"></div></div>
+        <div class="legend" style="margin-top:6px">Strength = grade achieved (up to 2 per area). Next step = pupil's current grade; the step is written one band higher (1 per area). Band and genre are optional. 100 = beyond expectations.<i style="background:var(--accent)"></i>strength<i style="background:var(--warm)"></i>next step</div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="card" id="commentCard">
+        <div class="row"><b style="font-size:14px">Comment</b><div class="chips" id="frames"></div></div>
+        <div id="status" class="note"></div>
+        <div id="sameBand" class="note hidden"></div>
+        <div id="genErr" class="err hidden"></div>
+        <textarea id="out" maxlength="499" aria-label="Comment, editable, 499 characters maximum"></textarea>
+        <div class="meter"><div id="meterBar" style="width:0"></div></div>
+        <div class="row"><span class="hint" id="count">0 / 499</span></div>
+        <div class="row"><button class="btn" id="alt" disabled>Another version</button><button class="btn primary" id="add" disabled>Add and next pupil</button></div>
+      </div>
+      <div class="card" id="repCard">
+        <div class="row"><b id="repTitle" style="font-size:14px">Report (0)</b><span><button class="link" id="copyAll">Copy all</button><button class="link hidden" id="dl">Word</button><button class="link" id="clear">Clear</button></span></div>
+        <div id="report"></div>
+      </div>
+    </div>
+  </div>
 </div>
-</div>
+<span id="jumpTxt" class="hidden"></span>
 <script>
 {
 const B = {"TERM_LABEL": "Term 1.2", "TARGET_CHARS": 499, "BANDS": [100, 90, 85, 80, 75, 70, 65, 60, 55, 40], "MAX_STRENGTHS_PER_AREA": 2, "MAX_NEXT_PER_AREA": 1, "MAX_HABITS": 1, "opening_phrases": ["This term,", "In Term 1.2,"], "area_leads": {"reading": ["In reading, {p}", "When reading, {p}"], "writing": ["In writing, {p}", "When writing, {p}"]}, "target_leads": ["Next term, {p} should", "To progress, {p} should", "To improve further, {p} should"], "bridge_leads": ["To improve, {p} should", "Next, {p} should"], "STRUCTURE_FRAMES": {"A": {"label": "Separate next steps", "targets": "separate"}, "B": {"label": "Joined next steps", "targets": "joined"}, "C": {"label": "Bridged next steps", "targets": "bridge"}}, "attitude_bank": {"100": ["worked beyond the expected level with real independence", "showed exceptional drive and curiosity"], "90": ["brought outstanding enthusiasm to every lesson", "showed exceptional focus and pride in work"], "85": ["showed excellent commitment in every lesson", "worked with real dedication"], "80": ["showed a confident, positive attitude", "approached learning with assurance"], "75": ["worked reliably and engaged well", "showed consistent effort in lessons"], "70": ["showed a good attitude and responded well to guidance", "engaged sensibly with tasks"], "65": ["grew in confidence with encouragement", "responded positively to support"], "60": ["engaged well when tasks were clearly structured", "worked best with a clear structure"], "55": ["showed effort on familiar, structured tasks", "grew in focus on structured tasks"], "40": ["made progress with regular teacher support", "responded well to close guidance"]}, "SKILL_LABELS": {"reading": {"retrieval": "Retrieval", "inference": "Inference", "vocab_context": "Vocabulary in context"}, "writing": {"features": "Features", "grammar": "Grammar", "structure": "Structure", "vocabulary": "Vocabulary"}}, "SKILL_HINTS": {"writing": {"grammar": "narrative tenses in build-ups; passive and zero conditional in reports", "structure": "order, connectives, reasoning"}}, "GENRE_OPTIONS": {"reading": {"both": "Both", "fiction": "Better in fiction", "nonfiction": "Better in non-fiction"}, "writing": {"both": "Both", "buildup": "Better in build-up", "report": "Better in report"}}, "GENRE_CLAUSE": {"reading": {"both": "in both genres", "fiction": "especially in fiction", "nonfiction": "especially in non-fiction"}, "writing": {"both": "in both genres", "buildup": "especially in build-ups", "report": "especially in reports"}}, "WEAKER_CLAUSE": {"reading": {"fiction": "in non-fiction", "nonfiction": "in fiction"}, "writing": {"buildup": "in reports", "report": "in build-ups"}}, "WEAKER_GENRE": {"buildup": "report", "report": "buildup"}, "EFFORT": {"excellent": {"label": "Excellent effort", "lines": ["Excellent effort; well done, {Name}.", "{Name} should be proud of this term's effort."]}, "good": {"label": "Good effort", "lines": ["Good, steady effort; keep it up, {Name}.", "{Name}'s hard work this term shows."]}, "inconsistent": {"label": "Inconsistent effort", "lines": ["Steadier effort will help {Name} achieve more.", "More consistent effort will unlock {poss} potential."]}, "not_yet": {"label": "Effort not yet shown", "lines": ["Greater effort next term will bring real progress.", "{Name} can achieve much more with greater effort."]}}, "READING": {"general": {"100": ["evaluated texts with insight", "compare how writers achieve their purposes"], "90": ["consistently analysed texts using precise evidence", "evaluate texts with insight"], "85": ["often analysed texts using precise evidence", "consistently analyse texts using precise evidence"], "80": ["consistently explained ideas in texts using evidence", "begin to analyse texts using precise evidence"], "75": ["sometimes explained ideas in texts using evidence", "consistently explain ideas in texts using evidence"], "70": ["independently inferred ideas from texts", "begin to explain ideas in texts using evidence"], "65": ["needed reminders to infer ideas from texts", "independently infer ideas from texts"], "60": ["independently understood the main ideas of texts", "begin to infer ideas from texts"], "55": ["understood main ideas when guided", "independently understand the main ideas of texts"], "40": ["followed texts read aloud with teacher support", "understand the main ideas of short texts"]}, "retrieval": {"100": ["selected the most relevant information from whole texts", "apply retrieval skills to longer, unseen texts"], "90": ["consistently retrieved key information precisely, with short quotations", "select the most relevant information from whole texts"], "85": ["often retrieved key information precisely, with short quotations", "consistently retrieve key information precisely, with short quotations"], "80": ["consistently retrieved key information accurately", "begin to retrieve key information precisely, with short quotations"], "75": ["sometimes retrieved key information accurately", "consistently retrieve key information accurately"], "70": ["independently located key information in the right paragraph", "begin to retrieve key information accurately"], "65": ["needed reminders to locate key information in the right paragraph", "independently locate key information in the right paragraph"], "60": ["independently found simple, obvious information", "begin to locate key information in the right paragraph"], "55": ["found information when shown where to look", "independently find simple, obvious information"], "40": ["found information with teacher support", "find simple, obvious information"]}, "inference": {"100": ["weighed up different interpretations of characters' feelings and motives", "compare how writers reveal characters"], "90": ["consistently analysed characters' feelings and motives with precise evidence", "weigh up different interpretations of characters' feelings and motives"], "85": ["often analysed characters' feelings and motives with precise evidence", "consistently analyse characters' feelings and motives with precise evidence"], "80": ["consistently explained characters' feelings and motives using evidence", "begin to analyse characters' feelings and motives with precise evidence"], "75": ["sometimes explained characters' feelings and motives using evidence", "consistently explain characters' feelings and motives using evidence"], "70": ["independently inferred characters' feelings and motives", "begin to explain characters' feelings and motives using evidence"], "65": ["needed reminders to infer characters' feelings and motives", "independently infer characters' feelings and motives"], "60": ["independently identified characters' obvious feelings", "begin to infer characters' feelings and motives"], "55": ["identified feelings only when stated directly", "independently identify characters' obvious feelings"], "40": ["talked about characters' feelings with teacher support", "identify characters' obvious feelings"]}, "vocab_context": {"100": ["evaluated how the writer's word choices shape meaning", "compare how writers use language for effect"], "90": ["consistently analysed the effect of the writer's word choices", "evaluate how the writer's word choices shape meaning"], "85": ["often analysed the effect of the writer's word choices", "consistently analyse the effect of the writer's word choices"], "80": ["consistently explained the meaning of words using context", "begin to analyse the effect of the writer's word choices"], "75": ["sometimes explained the meaning of words using context", "consistently explain the meaning of words using context"], "70": ["independently worked out the meaning of unfamiliar words from context", "begin to explain the meaning of words using context"], "65": ["needed reminders to work out the meaning of unfamiliar words from context", "independently work out the meaning of unfamiliar words from context"], "60": ["independently recognised the meaning of familiar words in context", "begin to work out the meaning of unfamiliar words from context"], "55": ["worked out word meanings when given choices", "independently recognise the meaning of familiar words in context"], "40": ["learned key word meanings with teacher support", "recognise the meaning of familiar words in context"]}}, "WRITING": {"general": {"both": {"100": ["wrote with flair and control beyond the expected level", "take creative risks for deliberate effects"], "90": ["consistently wrote precise, well-crafted pieces", "write with flair and control beyond the expected level"], "85": ["often wrote precise, well-crafted pieces", "consistently write precise, well-crafted pieces"], "80": ["consistently wrote clear, well-organised pieces", "begin to write precise, well-crafted pieces"], "75": ["sometimes wrote clear, well-organised pieces", "consistently write clear, well-organised pieces"], "70": ["independently wrote organised pieces with the main features", "begin to write clear, well-organised pieces"], "65": ["needed reminders to write organised pieces with the main features", "independently write organised pieces with the main features"], "60": ["independently wrote short, simple pieces", "begin to write organised pieces with the main features"], "55": ["wrote a few linked sentences", "independently write short, simple pieces"], "40": ["wrote simple sentences with teacher support", "write short, simple pieces"]}}, "features": {"buildup": {"100": ["used build-up features creatively to control tension", "experiment with structure to delay the climax"], "90": ["consistently used build-up features such as clues precisely to build tension", "use build-up features creatively to control tension"], "85": ["often used build-up features such as clues precisely to build tension", "consistently use build-up features such as clues precisely to build tension"], "80": ["consistently used build-up features such as clues effectively", "begin to use build-up features such as clues precisely to build tension"], "75": ["sometimes used build-up features such as clues effectively", "consistently use build-up features such as clues effectively"], "70": ["independently included the main build-up features", "begin to use build-up features such as clues effectively"], "65": ["needed reminders to include the main build-up features", "independently include the main build-up features"], "60": ["independently included some build-up features", "begin to include the main build-up features"], "55": ["wrote the journey as a list of events", "independently include some build-up features"], "40": ["planned a journey with teacher support", "include some build-up features"]}, "report": {"100": ["shaped report features for a specific audience", "judge which facts are most useful for the reader"], "90": ["consistently used report features such as Define and Classify precisely", "shape report features for a specific audience"], "85": ["often used report features such as Define and Classify precisely", "consistently use report features such as Define and Classify precisely"], "80": ["consistently used report features such as subheadings effectively", "begin to use report features such as Define and Classify precisely"], "75": ["sometimes used report features such as subheadings effectively", "consistently use report features such as subheadings effectively"], "70": ["independently included the main report features", "begin to use report features such as subheadings effectively"], "65": ["needed reminders to include the main report features", "independently include the main report features"], "60": ["independently included some report features", "begin to include the main report features"], "55": ["wrote facts as a list", "independently include some report features"], "40": ["said facts before writing with teacher support", "include some report features"]}, "both": {"100": ["adapted the features of each text type creatively", "experiment with the conventions of each text type"], "90": ["consistently used the features of build-ups and reports precisely", "adapt the features of each text type creatively"], "85": ["often used the features of build-ups and reports precisely", "consistently use the features of build-ups and reports precisely"], "80": ["consistently used the features of build-ups and reports effectively", "begin to use the features of build-ups and reports precisely"], "75": ["sometimes used the features of build-ups and reports effectively", "consistently use the features of build-ups and reports effectively"], "70": ["independently included the main features of each text type", "begin to use the features of build-ups and reports effectively"], "65": ["needed reminders to include the main features of each text type", "independently include the main features of each text type"], "60": ["independently included some features of each text type", "begin to include the main features of each text type"], "55": ["used features only when following a model", "independently include some features of each text type"], "40": ["used a frame to start each text type with teacher support", "include some features of each text type"]}}, "grammar": {"buildup": {"100": ["switched between past simple and continuous for effect", "use past continuous to build suspense before a sudden action"], "90": ["consistently used past simple and continuous precisely for effect", "switch between past simple and continuous for effect"], "85": ["often used past simple and continuous precisely for effect", "consistently use past simple and continuous precisely for effect"], "80": ["consistently used past simple and continuous accurately", "begin to use past simple and continuous precisely for effect"], "75": ["sometimes used past simple and continuous accurately", "consistently use past simple and continuous accurately"], "70": ["independently used past simple and continuous in most sentences", "begin to use past simple and continuous accurately"], "65": ["needed reminders to use past simple and continuous in most sentences", "independently use past simple and continuous in most sentences"], "60": ["independently used past simple accurately in simple sentences", "begin to use past simple and continuous in most sentences"], "55": ["mixed past and present tenses within a piece", "independently use past simple accurately in simple sentences"], "40": ["wrote mainly in the present tense", "use past simple accurately in simple sentences"]}, "report": {"100": ["used the passive and zero conditional to sound authoritative", "vary sentence structures for clarity and authority"], "90": ["consistently used the passive and zero conditional precisely", "use the passive and zero conditional to sound authoritative"], "85": ["often used the passive and zero conditional precisely", "consistently use the passive and zero conditional precisely"], "80": ["consistently used the passive and zero conditional accurately", "begin to use the passive and zero conditional precisely"], "75": ["sometimes used the passive and zero conditional accurately", "consistently use the passive and zero conditional accurately"], "70": ["independently formed the passive and zero conditional in most sentences", "begin to use the passive and zero conditional accurately"], "65": ["needed reminders to form the passive and zero conditional in most sentences", "independently form the passive and zero conditional in most sentences"], "60": ["independently formed simple passive sentences", "begin to form the passive and zero conditional in most sentences"], "55": ["wrote facts with mixed tenses", "independently form simple passive sentences"], "40": ["wrote facts as notes rather than sentences", "form simple passive sentences"]}, "both": {"100": ["chose tenses and voice deliberately for each text type", "use tense and voice to control tone and suspense"], "90": ["consistently used narrative tenses and report grammar precisely", "choose tenses and voice deliberately for each text type"], "85": ["often used narrative tenses and report grammar precisely", "consistently use narrative tenses and report grammar precisely"], "80": ["consistently used narrative tenses and report grammar accurately", "begin to use narrative tenses and report grammar precisely"], "75": ["sometimes used narrative tenses and report grammar accurately", "consistently use narrative tenses and report grammar accurately"], "70": ["independently used narrative tenses and report grammar in most sentences", "begin to use narrative tenses and report grammar accurately"], "65": ["needed reminders to use narrative tenses and report grammar in most sentences", "independently use narrative tenses and report grammar in most sentences"], "60": ["independently used past tense in stories and present tense in reports", "begin to use narrative tenses and report grammar in most sentences"], "55": ["mixed tenses within a piece", "independently use past tense in stories and present tense in reports"], "40": ["wrote mainly in the present tense", "use past tense in stories and present tense in reports"]}}, "structure": {"both": {"100": ["ordered and linked ideas into a fluent, logical whole", "vary paragraph structure for deliberate effect"], "90": ["consistently ordered and linked ideas precisely, explaining reasons", "order and link ideas into a fluent, logical whole"], "85": ["often ordered and linked ideas precisely, explaining reasons", "consistently order and link ideas precisely, explaining reasons"], "80": ["consistently ordered and linked ideas clearly with varied connectives", "begin to order and link ideas precisely, explaining reasons"], "75": ["sometimes ordered and linked ideas clearly with varied connectives", "consistently order and link ideas clearly with varied connectives"], "70": ["independently ordered ideas logically with common connectives", "begin to order and link ideas clearly with varied connectives"], "65": ["needed reminders to order ideas logically with common connectives", "independently order ideas logically with common connectives"], "60": ["independently ordered ideas in a simple sequence", "begin to order ideas logically with common connectives"], "55": ["listed ideas without linking them", "independently order ideas in a simple sequence"], "40": ["wrote single ideas with teacher support", "order ideas in a simple sequence"]}}, "vocabulary": {"buildup": {"100": ["chose adventure vocabulary precisely to create atmosphere", "choose words for their precise shade of meaning"], "90": ["consistently chose vivid, precise adventure vocabulary for effect", "choose adventure vocabulary precisely to create atmosphere"], "85": ["often chose vivid, precise adventure vocabulary for effect", "consistently choose vivid, precise adventure vocabulary for effect"], "80": ["consistently used varied, ambitious adventure vocabulary", "begin to choose vivid, precise adventure vocabulary for effect"], "75": ["sometimes used varied, ambitious adventure vocabulary", "consistently use varied, ambitious adventure vocabulary"], "70": ["independently used adventure vocabulary from the word bank", "begin to use varied, ambitious adventure vocabulary"], "65": ["needed reminders to use adventure vocabulary from the word bank", "independently use adventure vocabulary from the word bank"], "60": ["independently used simple describing words", "begin to use adventure vocabulary from the word bank"], "55": ["used everyday words to describe events", "independently use simple describing words"], "40": ["used familiar adventure words with teacher support", "use simple describing words"]}, "report": {"100": ["used technical vocabulary precisely to define and classify", "vary technical terms without losing precision"], "90": ["consistently used technical vocabulary precisely", "use technical vocabulary precisely to define and classify"], "85": ["often used technical vocabulary precisely", "consistently use technical vocabulary precisely"], "80": ["consistently used technical and formal vocabulary accurately", "begin to use technical vocabulary precisely"], "75": ["sometimes used technical and formal vocabulary accurately", "consistently use technical and formal vocabulary accurately"], "70": ["independently used topic vocabulary from the word bank", "begin to use technical and formal vocabulary accurately"], "65": ["needed reminders to use topic vocabulary from the word bank", "independently use topic vocabulary from the word bank"], "60": ["independently used simple topic words", "begin to use topic vocabulary from the word bank"], "55": ["used everyday words in place of topic vocabulary", "independently use simple topic words"], "40": ["copied key topic words with teacher support", "use simple topic words"]}, "both": {"100": ["matched vocabulary precisely to each text type", "choose words for their precise shade of meaning"], "90": ["consistently chose vivid words for stories and technical terms for reports", "match vocabulary precisely to each text type"], "85": ["often chose vivid words for stories and technical terms for reports", "consistently choose vivid words for stories and technical terms for reports"], "80": ["consistently used ambitious vocabulary suited to each text type", "begin to choose vivid words for stories and technical terms for reports"], "75": ["sometimes used ambitious vocabulary suited to each text type", "consistently use ambitious vocabulary suited to each text type"], "70": ["independently used topic vocabulary from the word banks", "begin to use ambitious vocabulary suited to each text type"], "65": ["needed reminders to use topic vocabulary from the word banks", "independently use topic vocabulary from the word banks"], "60": ["independently used simple describing and topic words", "begin to use topic vocabulary from the word banks"], "55": ["used mainly everyday words", "independently use simple describing and topic words"], "40": ["copied key words from a word bank with teacher support", "use simple describing and topic words"]}}}, "HABITS": {"cw_completion": {"short": "finishing classwork", "group": "Classwork", "label": "Completion", "needs": {"exceeding": "keep extending classwork beyond the set task", "excelling": "complete extension tasks as well as core work", "strong": "complete every classwork task in full", "secure": "finish classwork within the time given", "developing": "complete each class task fully with fewer reminders", "emerging": "complete short class tasks with teacher support"}}, "cw_promptness": {"short": "starting tasks promptly", "group": "Classwork", "label": "Promptness", "needs": {"exceeding": "continue to start every task promptly and independently", "excelling": "keep starting tasks promptly without prompting", "strong": "start each task as soon as instructions are given", "secure": "settle quickly at the start of each task", "developing": "start tasks promptly with fewer reminders", "emerging": "follow routines to start tasks promptly with teacher support"}}, "cw_quality": {"short": "classwork quality", "group": "Classwork", "label": "Quality", "needs": {"exceeding": "keep refining classwork to an exceptional standard", "excelling": "check classwork carefully to refine its precision", "strong": "proofread classwork before handing it in", "secure": "present classwork neatly and check it for errors", "developing": "take more care with the presentation of classwork", "emerging": "complete classwork carefully with teacher support"}}, "hw_completion": {"short": "completing homework", "group": "Homework", "label": "Completion", "needs": {"exceeding": "keep using homework to extend learning beyond the brief", "excelling": "complete every homework task in full depth", "strong": "complete every part of each homework task", "secure": "complete all homework tasks in full", "developing": "complete each homework task fully", "emerging": "complete homework tasks with home support"}}, "hw_promptness": {"short": "homework deadlines", "group": "Homework", "label": "Promptness", "needs": {"exceeding": "continue to submit homework promptly and independently", "excelling": "keep submitting homework promptly", "strong": "submit every homework task by the deadline", "secure": "plan time to finish homework before the deadline", "developing": "record homework in a planner and submit it on time", "emerging": "use a planner to remember each homework deadline"}}, "hw_quality": {"short": "homework quality", "group": "Homework", "label": "Quality", "needs": {"exceeding": "keep producing homework of an exceptional standard", "excelling": "add extra depth to homework responses", "strong": "check homework carefully before submitting it", "secure": "give homework the same care as classwork", "developing": "take more care with the quality of homework", "emerging": "complete homework carefully with home support"}}}};
@@ -185,28 +169,26 @@ function generate(name, sel0, choice, avoid, version) {
   return null;
 }
 
-// ---------- UI ----------
+// ---------- UI (compact) ----------
 const chip = (attrs, label, on, cls) => '<button class="c ' + (cls || "") + '" ' + attrs + ' aria-pressed="' + !!on + '">' + label + "</button>";
 const bandChips = (attr, cur, extra) => B.BANDS.map(b => chip(attr + ' data-b="' + b + '"' + (b === 100 ? ' title="Beyond expectations"' : ""), String(b), cur === b, extra)).join("");
 const LABEL = { reading: "Reading", writing: "Writing" };
 function render() {
-  $("pron").innerHTML = Object.keys(PRON).map(k => chip('data-pron="' + k + '"', k.split(" / ")[0], F.pron === k)).join("");
+  $("pron").innerHTML = Object.keys(PRON).map(k => chip('data-pron="' + k + '"', k.split(" / ")[0], F.pron === k, "t")).join("");
   $("att").innerHTML = bandChips('data-att="1"', F.att);
+  $("effort").innerHTML = Object.entries(B.EFFORT).map(([k, e]) => chip('data-effort="' + k + '"', esc(e.label.replace(" effort", "").replace("Effort not yet shown", "Not yet")), F.effort === k, "t")).join("");
   for (const area of AREAS) {
     const a = F[area];
-    let h = '<div class="row grow" style="margin-top:10px"><span class="lab">' + LABEL[area] + ' band <small>optional if skills are graded</small></span><div class="chips">' + bandChips('data-band="' + area + '"', a.band, "all") + "</div></div>";
-    h += '<div class="row"><span class="lab">Genre</span><div class="chips">' + Object.entries(B.GENRE_OPTIONS[area]).map(([g, l]) => chip('data-genre="' + g + '" data-area="' + area + '"', esc(l), a.genre === g, "ns")).join("") + "</div></div>";
+    let h = '<div class="ah"><h2>' + LABEL[area] + '</h2><div class="grp"><b>Band</b><div class="chips">' + bandChips('data-band="' + area + '"', a.band) + '</div></div>' +
+      '<div class="grp"><div class="chips">' + Object.entries(B.GENRE_OPTIONS[area]).map(([g, l]) => chip('data-genre="' + g + '" data-area="' + area + '"', esc(l.replace("Better in ", "Better: ")), a.genre === g, "t")).join("") + "</div></div></div>";
+    h += '<table><thead><tr><th>Skill</th><th>Strength (achieved)</th><th>Next step (current grade)</th></tr></thead><tbody>';
     for (const [k, l] of Object.entries(B.SKILL_LABELS[area])) { const hint = (B.SKILL_HINTS[area] || {})[k];
-      h += '<div class="row sub"><span class="lab">' + esc(l) + (hint ? "<small>" + esc(hint) + "</small>" : "") + '</span><div class="chips">' + bandChips('data-str="' + k + '" data-area="' + area + '"', a.strengths[k]) + "</div></div>"; }
-    $("ach-" + area).innerHTML = h;
-    let n = '<div class="row grow" style="margin-top:10px"><span class="lab">' + LABEL[area] + "</span></div>";
-    for (const [k, l] of Object.entries(B.SKILL_LABELS[area])) { const hint = (B.SKILL_HINTS[area] || {})[k];
-      n += '<div class="row sub"><span class="lab">' + esc(l) + (hint ? "<small>" + esc(hint) + "</small>" : "") + '</span><div class="chips">' + bandChips('data-nx="' + k + '" data-area="' + area + '"', a.next[k], "") + "</div></div>"; }
-    $("next-" + area).innerHTML = n;
+      h += '<tr><td class="sk">' + esc(l) + (hint ? "<small>" + esc(hint) + "</small>" : "") + "</td><td><div class=\"chips\">" + bandChips('data-str="' + k + '" data-area="' + area + '"', a.strengths[k]) +
+        "</div></td><td><div class=\"chips\">" + bandChips('data-nx="' + k + '" data-area="' + area + '"', a.next[k], "nx") + "</div></td></tr>"; }
+    $("area-" + area).innerHTML = h + "</tbody></table>";
   }
-  $("habits").innerHTML = Object.entries(B.HABITS).map(([k, h]) => chip('data-habit="' + k + '"', esc(h.group + ": " + h.label), F.habits.includes(k), "ns")).join("");
-  $("effort").innerHTML = Object.entries(B.EFFORT).map(([k, e]) => chip('data-effort="' + k + '"', esc(e.label), F.effort === k, "ns")).join("");
-  $("frames").innerHTML = ["auto", ...Object.keys(B.STRUCTURE_FRAMES)].map(f => chip('data-frame="' + f + '" title="' + (f === "auto" ? "Auto: a structure not yet used for this attitude band" : esc(B.STRUCTURE_FRAMES[f].label)) + '"', f === "auto" ? "Auto" : f, frame === f)).join("");
+  $("habits").innerHTML = Object.entries(B.HABITS).map(([k, h]) => chip('data-habit="' + k + '"', esc(h.group + ": " + h.label), F.habits.includes(k), "t")).join("");
+  $("frames").innerHTML = ["auto", ...Object.keys(B.STRUCTURE_FRAMES)].map(f => chip('data-frame="' + f + '" title="' + (f === "auto" ? "Auto: a structure not yet used for this attitude band" : esc(B.STRUCTURE_FRAMES[f].label)) + '"', f === "auto" ? "Auto" : f, frame === f, "t")).join("");
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button.c"); if (!t || t.disabled) return;
@@ -266,9 +248,9 @@ $("dl").onclick = () => { if (dl && report.length) dl.save({ filename: "Y7_Engli
 if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { dl = d; if (d) $("dl").classList.remove("hidden"); }).catch(() => {});
 else { $("dl").classList.remove("hidden"); dl = { save: ({ filename, data }) => { const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return Promise.resolve(); } }; }
 $("clear").onclick = () => { if (!report.length) return; report = []; used = {}; save(); renderReport(); renderSameBand(); };
-const setTab = (eoy) => { $("tab-eoy").setAttribute("aria-pressed", eoy); $("tab-t12").setAttribute("aria-pressed", !eoy); $("eoy").classList.toggle("hidden", !eoy); $("t12").classList.toggle("hidden", eoy); };
-$("tab-eoy").onclick = () => setTab(true); $("tab-t12").onclick = () => setTab(false);
 render(); live(true); renderReport();
+if (location.protocol === "file:") $("uninstall").classList.remove("hidden");
+$("uninstall").addEventListener("click", e => { if (!confirm("Uninstall the Y7 Report Generator? Copy or download your report first: saved comments are removed with it.")) e.preventDefault(); });
 }
 </script>
 </body>
