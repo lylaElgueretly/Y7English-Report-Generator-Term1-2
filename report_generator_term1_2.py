@@ -119,6 +119,11 @@ with right:
             ss.version += 1
         r = eng.generate(bank, name, pron, sel, frame_choice, used_here | ss.shown,
                          eng.seeded_rng(name, frame_choice, ss.version))
+        if r is None and not fresh and ss.current is not None:
+            ss.version -= 1
+            ss.no_more = True              # keep the current comment
+            return
+        ss.no_more = False
         ss.current = r
         if r:
             ss.shown.add(r["sig"])
@@ -146,6 +151,8 @@ with right:
             st.caption(f"{len(text)} / {bank.TARGET_CHARS} characters  ·  structure {cur['frame']}")
             c1, c2 = st.columns(2)
             c1.button("Another version", on_click=make, args=(False,), use_container_width=True)
+            if ss.get("no_more"):
+                st.info("No other version fits in 499 characters. This is the only one for these choices.")
 
             def add(name, att, cur, text):
                 ss.report.append({"name": name, "text": text})

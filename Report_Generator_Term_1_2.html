@@ -234,6 +234,7 @@ function live(freshRun) {
   st.classList.add("hidden");
   if (freshRun) { shown = new Set(); version = 0; } else version += 1;
   const r = generate(name, F, frame, new Set([...usedFor(F.att), ...shown]), version);
+  if (!r && !freshRun && current) { version -= 1; err.textContent = "No other version fits in 499 characters. This is the only one for these choices."; err.classList.remove("hidden"); return; }
   if (!r) { err.textContent = "This doesn't fit in 499 characters. Remove the classwork or homework step, or one strength."; err.classList.remove("hidden"); current = null; $("out").value = ""; updateCount(); return; }
   err.classList.add("hidden"); current = r; shown.add(r.sig); $("out").value = r.text; updateCount();
 }
