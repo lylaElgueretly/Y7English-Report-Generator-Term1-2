@@ -87,7 +87,7 @@ def next_pred(bank, sel, area):
     if not nx:
         return None                      # no next step tapped: none written
     skill, band = nx[0]
-    if area == "writing" and skill in ("features", "grammar"):
+    if area == "writing" and skill in ("features", "grammar", "vocabulary"):
         target_genre = bank.WEAKER_GENRE.get(genre, "both")
         return ladder_for(bank, area, skill, target_genre)[band][1]   # genre named in the statement
     pred = ladder_for(bank, area, skill, "both")[band][1]

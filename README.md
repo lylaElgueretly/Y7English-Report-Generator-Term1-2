@@ -10,7 +10,7 @@ Reading: one band for fiction and non-fiction, a genre choice (both / better in 
 better in non-fiction), skills retrieval, inference, vocabulary in context.
 Writing: one band for build-ups and reports, a genre choice (both / better in build-up /
 better in report), skills features, grammar (narrative tenses; passive and zero conditional),
-structure (order, connectives, reasoning), spelling and vocabulary.
+structure (order, connectives, reasoning), vocabulary.
 The teacher taps the grade of each strength (up to 2 per area) and next step (1 per area).
 Every skill is a descending ladder: 100 (beyond expectations), 90, 85, 80, 75, 70, 65, 60, 55, 40.
 Comments are never longer than 499 characters.

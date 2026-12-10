@@ -82,9 +82,10 @@ with left:
             strengths = skill_rows(area, "strengths")
         areas[area] = {"band": band, "genre": genre, "strengths": strengths}
 
-    st.header("3  Next steps")
-    st.caption("Tap the grade on one skill per area. If one genre is stronger, the next step targets the other "
-               "genre. Only the next steps you tap are written.")
+    st.header("3  Next steps (working towards)")
+    st.caption("Tap the pupil's current grade in one skill per area. The next step is written one band higher, "
+               "using the same wording as Achieved. If one genre is stronger, it targets the other genre. "
+               "Only the next steps you tap are written.")
     for area in ("reading", "writing"):
         with st.container(border=True):
             st.markdown(f"**{area.capitalize()}**")
