@@ -67,8 +67,8 @@ with left:
         att = band_tap(f"att_{fid}", "Attitude band")
 
     st.header("2  Achieved")
-    st.caption("Set one band per area and the genre, then tap the grade on up to 2 skills to name them as "
-               "strengths. No strengths gives a general sentence at the area band. 100 = beyond expectations.")
+    st.caption("Tap the grade on up to 2 skills per area to name them as strengths. The area band is optional: "
+               "if left blank it is worked out from the skills you graded. 100 = beyond expectations.")
     areas = {}
     for area in ("reading", "writing"):
         with st.container(border=True):
@@ -106,7 +106,8 @@ with right:
                                         format_func=lambda f: "Auto" if f == "auto" else f"Structure {f}",
                                         key="frame") or "auto"
     missing = ([] if name else ["name"]) + ([] if att is not None else ["attitude band"]) + \
-              [f"{a} band" for a in ("reading", "writing") if areas[a]["band"] is None]
+              [f"a {a} band or a graded {a} skill" for a in ("reading", "writing")
+               if eng.effective_band(bank, areas[a]) is None]
     probs = [p for p in eng.check(bank, sel) if not p.startswith("Choose a")] if not missing else []
     used_here = ss.used.get(att, set()) if att is not None else set()
 

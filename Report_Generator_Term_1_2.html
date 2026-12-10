@@ -77,7 +77,7 @@ textarea{width:100%;min-height:200px;padding:12px;line-height:1.55;resize:vertic
     </section>
     <section class="card">
       <h2 class="umb">2  Achieved</h2>
-      <p class="hint" style="margin:0">Set one band per area and the genre. Then tap the grade on up to 2 skills to name them as strengths (tap again to clear). No strengths ticked gives a general sentence at the area band. 100 = beyond expectations.</p>
+      <p class="hint" style="margin:0">Tap the grade on up to 2 skills per area to name them as strengths (tap again to clear). The area band is optional: if left blank, it is worked out from the skills you graded. 100 = beyond expectations.</p>
       <div id="ach-reading"></div>
       <div id="ach-writing"></div>
     </section>
@@ -97,7 +97,7 @@ textarea{width:100%;min-height:200px;padding:12px;line-height:1.55;resize:vertic
   <aside class="right">
     <section class="card" id="commentCard">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Comment</h2><div class="chips" id="frames"></div></div>
-      <div id="status" class="hint"></div>
+      <div id="status" class="note"></div>
       <div id="sameBand" class="note hidden"></div>
       <div id="genErr" class="err hidden"></div>
       <textarea id="out" maxlength="499" aria-label="Comment, editable, 499 characters maximum"></textarea>
@@ -133,6 +133,10 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function fill(t, name, pron) { const [p, poss] = PRON[pron], cap = s => s[0].toUpperCase() + s.slice(1);
   return t.replaceAll("{name}", name).replaceAll("{Name}", name).replaceAll("{p}", p).replaceAll("{P}", cap(p)).replaceAll("{poss}", poss).replaceAll("{Poss}", cap(poss)); }
 function ladder(area, skill, g) { if (area === "reading") return B.READING[skill]; const v = B.WRITING[skill]; return v[g] || v.both; }
+const nearestBand = (v) => B.BANDS.slice().sort((x, y) => Math.abs(x - v) - Math.abs(y - v) || y - x)[0];
+function effBand(a) { if (a.band != null) return a.band; const g = [...Object.values(a.strengths), ...Object.values(a.next)];
+  return g.length ? nearestBand(g.reduce((x, y) => x + y, 0) / g.length) : null; }
+function prepared(sel) { const o = { ...sel }; for (const ar of AREAS) o[ar] = { ...sel[ar], band: effBand(sel[ar]) }; return o; }
 function strengthsSentence(sel, area, maxS) {
   const a = sel[area], g = a.genre || "both";
   const st = Object.entries(a.strengths).sort((x, y) => y[1] - x[1]).slice(0, maxS);
@@ -162,7 +166,8 @@ function buildOnce(name, sel, fk, maxS, shortH) {
   if (sel.effort) { const lines = B.EFFORT[sel.effort].lines, ei = Math.floor(Math.random() * lines.length); out.push(lines[ei]); sig.push(ei); }
   return { text: fill(out.join(" "), name, sel.pron), sig: JSON.stringify(sig), frame: fk };
 }
-function generate(name, sel, choice, avoid) {
+function generate(name, sel0, choice, avoid) {
+  const sel = prepared(sel0);
   const all = Object.keys(B.STRUCTURE_FRAMES); let order = [choice];
   if (choice === "auto") { const u = new Set([...avoid].map(s => JSON.parse(s)[0])); const fr = shuffle(all.filter(f => !u.has(f))); order = fr.concat(all.filter(f => !fr.includes(f))); }
   for (const shortH of [false, true]) for (let m = B.MAX_STRENGTHS_PER_AREA; m >= 1; m--) for (const fk of order) for (let t = 0; t < 80; t++) {
@@ -179,7 +184,7 @@ function render() {
   $("att").innerHTML = bandChips('data-att="1"', F.att);
   for (const area of AREAS) {
     const a = F[area];
-    let h = '<div class="row grow" style="margin-top:10px"><span class="lab">' + LABEL[area] + ' band</span><div class="chips">' + bandChips('data-band="' + area + '"', a.band, "all") + "</div></div>";
+    let h = '<div class="row grow" style="margin-top:10px"><span class="lab">' + LABEL[area] + ' band <small>optional if skills are graded</small></span><div class="chips">' + bandChips('data-band="' + area + '"', a.band, "all") + "</div></div>";
     h += '<div class="row"><span class="lab">Genre</span><div class="chips">' + Object.entries(B.GENRE_OPTIONS[area]).map(([g, l]) => chip('data-genre="' + g + '" data-area="' + area + '"', esc(l), a.genre === g, "ns")).join("") + "</div></div>";
     for (const [k, l] of Object.entries(B.SKILL_LABELS[area])) { const hint = (B.SKILL_HINTS[area] || {})[k];
       h += '<div class="row sub"><span class="lab">' + esc(l) + (hint ? "<small>" + esc(hint) + "</small>" : "") + '</span><div class="chips">' + bandChips('data-str="' + k + '" data-area="' + area + '"', a.strengths[k]) + "</div></div>"; }
@@ -213,7 +218,7 @@ const usedFor = (b) => used[b] || new Set();
 function live(freshRun) {
   const name = $("name").value.trim(), err = $("genErr"), st = $("status");
   const missing = []; if (!name) missing.push("name"); if (F.att == null) missing.push("attitude band");
-  for (const a of AREAS) if (F[a].band == null) missing.push(a + " band");
+  for (const a of AREAS) if (effBand(F[a]) == null) missing.push("a " + a + " band or a graded " + a + " skill");
   renderSameBand();
   if (missing.length) { st.textContent = "Still needed: " + missing.join(", ") + "."; st.classList.remove("hidden"); current = null; $("out").value = ""; err.classList.add("hidden"); updateCount(); return; }
   st.classList.add("hidden");

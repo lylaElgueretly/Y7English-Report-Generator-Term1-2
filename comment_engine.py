@@ -31,12 +31,32 @@ def ladder_for(bank, area, skill, genre_key):
     return variants.get(genre_key) or variants["both"]
 
 
+def nearest_band(bank, value):
+    return min(bank.BANDS, key=lambda b: (abs(b - value), -b))
+
+
+def effective_band(bank, a):
+    """The area band; if left blank, worked out from the skills the teacher graded."""
+    if a.get("band") is not None:
+        return a["band"]
+    grades = list(a.get("strengths", {}).values()) + list(a.get("next", {}).values())
+    return nearest_band(bank, sum(grades) / len(grades)) if grades else None
+
+
+def prepare(bank, sel):
+    """Fill in blank area bands from graded skills."""
+    out = dict(sel)
+    for area in ("reading", "writing"):
+        out[area] = dict(sel[area], band=effective_band(bank, sel[area]))
+    return out
+
+
 def check(bank, sel):
     probs = []
     for area in ("reading", "writing"):
         a = sel[area]
-        if a.get("band") is None:
-            probs.append(f"Choose a {area} band.")
+        if effective_band(bank, a) is None:
+            probs.append(f"Choose a {area} band or grade a {area} skill.")
         if len(a.get("strengths", {})) > bank.MAX_STRENGTHS_PER_AREA:
             probs.append(f"Tick at most {bank.MAX_STRENGTHS_PER_AREA} {area} strengths.")
         if len(a.get("next", {})) > bank.MAX_NEXT_PER_AREA:
@@ -116,6 +136,7 @@ def generate(bank, name, pron, sel, frame_choice="auto", used=None, rng=None, tr
     homework wording, then the short form."""
     rng = rng or random.Random()
     used = used or set()
+    sel = prepare(bank, sel)
     frames = list(bank.STRUCTURE_FRAMES)
     if frame_choice == "auto":
         uf = {s[0] for s in used}
